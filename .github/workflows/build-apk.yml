@@ -11,29 +11,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: actions/setup-node@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          node-version: 20
+          gradle-version: 8.7
       - name: Extract ZIP
         run: |
           mkdir -p app
           for f in *.zip; do [ -e "$f" ] && unzip -o "$f" -d app; done
-      - name: Build Android project
+          ls -R app | head -50
+      - name: Build APK
         run: |
-          DIR=$(dirname "$(find app -name package.json -not -path '*/node_modules/*' | head -1)")
-          cd "$DIR"
-          npm install
-          npm run build
-          if [ -d dist ]; then W=dist; elif [ -d build ]; then W=build; else W=out; fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Mind Valley Academy" com.mindvalley.academy --web-dir $W
-          npx cap add android
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          echo "APKDIR=$GITHUB_WORKSPACE/$DIR/android/app/build/outputs/apk/debug" >> $GITHUB_ENV
+          S=$(find app -name 'settings.gradle*' | head -1)
+          cd "$(dirname "$S")"
+          if [ -f gradlew ]; then chmod +x gradlew; ./gradlew assembleDebug; else gradle assembleDebug; fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-apk
-          path: ${{ env.APKDIR }}/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
