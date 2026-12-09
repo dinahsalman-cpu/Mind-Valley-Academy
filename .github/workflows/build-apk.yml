@@ -31,6 +31,100 @@ jobs:
               print('\n===== CONTEXT:',key,'at',i,'=====')
               if i >= 0: print(s[max(0,i-1800):i+3500])
           PY
+      - name: Upgrade profile, mock test and visual branding
+        run: |
+          set -e
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from PIL import Image, ImageOps, ImageDraw
+          root=Path('app/app/src/main')
+          html=root/'assets/index.html'
+          s=html.read_text()
+          if 'id="student"' not in s or 'id="role"' not in s:
+              raise SystemExit('Student name / role controls not found; stopping safely.')
+          if '</head>' not in s or '</body>' not in s:
+              raise SystemExit('Unexpected HTML structure; stopping safely.')
+          # Modern, accessible academy palette and responsive card/button styling.
+          css="""
+          <style id="mva-modern-refresh">
+          :root{--navy:#142b4a;--blue:#2563eb;--teal:#0f9d91;--green:#16845b;--ink:#18283d;--muted:#64748b;--paper:#f3f7fc;--line:#dce6f1;--surface:#ffffff;--shadow:0 10px 28px rgba(20,43,74,.09)}
+          *{box-sizing:border-box}
+          body{background:linear-gradient(160deg,#eef5ff 0%,#f7fafc 46%,#edf7f5 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+          header,.header,.topbar{background:linear-gradient(120deg,#142b4a,#1e4772)!important;color:#fff!important;box-shadow:0 8px 24px rgba(20,43,74,.16)}
+          .panel,.card,.roleDetail,.libraryItem,.emptyState,.stat,.statCard{border:1px solid var(--line)!important;border-radius:18px!important;background:rgba(255,255,255,.96)!important;box-shadow:var(--shadow)!important}
+          h1,h2,h3{color:var(--navy);letter-spacing:-.025em}
+          button,.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:650;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+          button:not(:disabled){cursor:pointer}
+          button:not(:disabled):active{transform:scale(.985)}
+          button.primary,.primary,button#next,button#startTest{background:linear-gradient(120deg,#2563eb,#0f9d91)!important;color:#fff!important;box-shadow:0 6px 16px rgba(37,99,235,.2)}
+          button.soft,.soft{background:#eaf1fb!important;color:#1d4774!important}
+          input,select,textarea{border:1px solid #cbd8e8!important;border-radius:11px!important;padding:11px!important;background:#fff!important;color:var(--ink)!important}
+          .option{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:9px 0;padding:15px!important;border:1.5px solid #d9e4f1!important;border-radius:14px!important;background:#fff!important;color:var(--ink)!important;box-shadow:0 3px 10px rgba(20,43,74,.04)}
+          .option.selected{border-color:#2563eb!important;background:#edf4ff!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
+          .option:disabled{opacity:1}
+          .option b{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:#eaf1fb;color:#1d4774}
+          #bar{background:linear-gradient(90deg,#2563eb,#0f9d91)!important;border-radius:99px}
+          .muted,.libraryMeta{color:var(--muted)}
+          #mva-profile-status{display:block;margin:5px 0 12px;color:#16845b;font-size:12px;font-weight:600}
+          .mva-credit{margin:28px auto 12px;padding:14px;text-align:center;color:#718096;font-size:12px}
+          .mva-credit strong{color:#24466e}
+          @media(max-width:600px){.panel,.card{border-radius:15px!important}button{min-height:42px}.option{padding:13px!important}}
+          </style>
+          """
+          if 'mva-modern-refresh' not in s:
+              s=s.replace('</head>',css+'\\n</head>',1)
+          # Make one-mark scoring explicit in the objective mock-test UI.
+          s=s.replace("$('subjectTag').textContent=q.subject;", "$('subjectTag').textContent=q.subject+' • 1 mark';",1)
+          # Keep MCQ choices editable throughout the attempt; lock only after final submission.
+          choose=re.search(r'function choose\\(i\\)\\{[^}]*\\}',s)
+          if not choose:
+              raise SystemExit('MCQ option handler not found; stopping safely.')
+          s=s.replace(choose.group(0),"function choose(i){if(submitted)return;answers[idx]=i;[...$('options').children].forEach((b,j)=>{b.classList.toggle('selected',j===i);b.disabled=false});$('next').disabled=false;if(mode==='practice')showFeedback();}",1)
+          if 'mva-profile-persistence' not in s:
+              js="""
+          <script id="mva-profile-persistence">
+          (function(){
+            const key='mva_student_profile_v1';
+            const name=document.getElementById('student');
+            const role=document.getElementById('role');
+            if(!name||!role)return;
+            let saved={};
+            try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+            if(saved.name&&!name.value)name.value=saved.name;
+            if(saved.role&&[...role.options].some(o=>o.value===saved.role))role.value=saved.role;
+            const note=document.createElement('small');
+            note.id='mva-profile-status';
+            note.textContent='Profile is saved on this device.';
+            (name.parentElement||name).insertAdjacentElement('afterend',note);
+            function save(){
+              const data={name:name.value.trim(),role:role.value,updatedAt:new Date().toISOString()};
+              try{localStorage.setItem(key,JSON.stringify(data));note.textContent=data.name?'Profile saved for '+data.name+'.':'Enter your name to complete your profile.';}
+              catch(e){note.textContent='Profile could not be saved in this browser.';}
+            }
+            name.addEventListener('input',save);
+            role.addEventListener('change',save);
+            save();
+          })();
+          </script>
+          """
+              s=s.replace('</body>',js+'\\n<div class="mva-credit">Mind Valley Academy<br><strong>Created by Salman Qureshi</strong></div>\\n</body>',1)
+          html.write_text(s)
+          # Create consistent launcher icons from the academy's existing logo artwork.
+          logo=root/'assets/academy-logo.png'
+          if not logo.exists():
+              raise SystemExit('Academy logo asset missing; cannot create launcher icons.')
+          img=Image.open(logo).convert('RGBA')
+          for density,size in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]:
+              folder=root/'res'/density
+              folder.mkdir(parents=True,exist_ok=True)
+              canvas=Image.new('RGBA',(size,size),(20,43,74,255))
+              mark=ImageOps.contain(img,(int(size*.78),int(size*.78)),Image.Resampling.LANCZOS)
+              canvas.alpha_composite(mark,((size-mark.width)//2,(size-mark.height)//2))
+              canvas.convert('RGB').save(folder/'ic_launcher.png',quality=95)
+          print('Profile persistence, mock-test rules, visual refresh and launcher icon generated.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
