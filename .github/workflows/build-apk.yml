@@ -376,6 +376,50 @@ jobs:
               p.write_text(s)
               print('Added original offline visual practice: 8 picture questions + 12 map questions.')
           PY
+      - name: Fix and wire Start Practice Test flow
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          marker='mva-practice-start-fix-v1'
+          if marker not in s:
+              patch = r"""
+          <script id="mva-practice-start-fix-v1">
+          (function(){
+            function wire(){
+              var buttons=Array.from(document.querySelectorAll('button'));
+              var startButton=document.getElementById('mva-start-practice') ||
+                buttons.find(function(b){return /start a practice test/i.test(b.textContent||'')});
+              if(!startButton || startButton.dataset.mvaWired==='1') return;
+              startButton.dataset.mvaWired='1';
+              startButton.removeAttribute('onclick');
+              startButton.addEventListener('click',function(ev){
+                ev.preventDefault();
+                try {
+                  if(typeof window.start!=='function') throw new Error('Practice test engine did not load.');
+                  window.start('All');
+                } catch(err) {
+                  console.error('Mind Valley practice test start failed:',err);
+                  var msg=document.getElementById('mva-practice-error');
+                  if(!msg){msg=document.createElement('p');msg.id='mva-practice-error';msg.style.cssText='color:#b42318;font-weight:600;margin:10px 0';startButton.parentNode.appendChild(msg);}
+                  msg.textContent='Practice test could not start: '+(err&&err.message?err.message:'Please reload the app and try again.');
+                }
+              });
+            }
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire);
+            else wire();
+          })();
+          </script>
+          """
+              if '</body>' in s: s=s.replace('</body>',patch+'\n</body>',1)
+              else: s+=patch
+              p.write_text(s)
+              print('Wired the visible Start a practice test button to the mock-test engine.')
+          else:
+              print('Practice test start fix already present.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
