@@ -260,6 +260,115 @@ jobs:
               canvas.convert('RGB').save(folder/'ic_launcher.png',quality=95)
           print('Profile persistence, mock-test rules, visual refresh and launcher icon generated.')
           PY
+      - name: Add offline picture and map practice sections
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          if 'mva-visual-practice-2026' in s:
+              print('Visual practice section already present; no duplicate added.')
+          else:
+              block = r"""
+          <style id="mva-visual-practice-2026">
+          #mva-visual-practice{margin:22px auto;max-width:1100px;padding:0 12px;color:#172b45}
+          #mva-visual-practice .mva-vp-head{background:linear-gradient(120deg,#142b4a,#2563a6);color:white;padding:20px;border-radius:18px}
+          #mva-visual-practice .mva-vp-head h2{color:white;margin:0 0 5px}
+          #mva-visual-practice .mva-vp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+          #mva-visual-practice button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:650}
+          #mva-visual-practice .mva-vp-tab{background:#e8eff8;color:#24466e}
+          #mva-visual-practice .mva-vp-tab.active{background:#2563eb;color:white}
+          #mva-visual-practice .mva-vp-card{background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 6px 18px rgba(20,43,74,.06)}
+          #mva-visual-practice .mva-vp-art{display:grid;place-items:center;background:#f2f7fc;border-radius:12px;padding:12px;margin:10px 0}
+          #mva-visual-practice .mva-vp-art svg{width:100%;max-width:430px;height:auto;max-height:240px}
+          #mva-visual-practice .mva-vp-answer{display:none;margin-top:12px;padding:12px;background:#ecf8f2;border-left:4px solid #16845b;border-radius:9px;white-space:pre-line}
+          #mva-visual-practice .mva-vp-show{background:#2563eb;color:white}
+          #mva-visual-practice .mva-vp-meta{font-size:12px;color:#64748b}
+          #mva-visual-practice .mva-vp-mapnote{font-size:12px;color:#64748b;margin-top:8px}
+          </style>
+          <section id="mva-visual-practice">
+            <div class="mva-vp-head"><h2>Visual Learning & Map Practice</h2><div>Class 10 Social Science • Practice with original diagrams, questions and answers • Works offline</div></div>
+            <div class="mva-vp-tabs">
+              <button type="button" class="mva-vp-tab active" data-vp="history">History Picture Questions</button>
+              <button type="button" class="mva-vp-tab" data-vp="maps">India Map Practice</button>
+            </div>
+            <div id="mva-vp-content" aria-live="polite"></div>
+          </section>
+          <script id="mva-visual-practice-script">
+          (function(){
+            const root=document.getElementById('mva-visual-practice'); if(!root)return;
+            const host=document.getElementById('mva-vp-content');
+            const art=(kind)=> {
+              const common='viewBox="0 0 420 190" role="img"';
+              const drawings={
+                wheel:'<circle cx="210" cy="94" r="65" fill="#d9e8f5" stroke="#31577f" stroke-width="8"/><circle cx="210" cy="94" r="12" fill="#31577f"/>'+Array.from({length:8},(_,i)=>{let a=i*Math.PI/4;return '<path d="M210 94 L'+(210+65*Math.cos(a))+' '+(94+65*Math.sin(a))+'" stroke="#31577f" stroke-width="5"/>'}).join('')+'<text x="210" y="180" text-anchor="middle" font-size="15" fill="#142b4a">Charkha / spinning wheel</text>',
+                press:'<rect x="100" y="35" width="220" height="115" rx="8" fill="#d9e8f5" stroke="#31577f" stroke-width="5"/><rect x="145" y="55" width="130" height="18" fill="#31577f"/><path d="M210 20 V55 M190 20 H230" stroke="#b45309" stroke-width="8"/><rect x="155" y="88" width="110" height="45" fill="#fff" stroke="#31577f" stroke-width="2"/><text x="210" y="116" text-anchor="middle" font-size="14" fill="#142b4a">PRINT</text>',
+                mill:'<path d="M70 155 V85 L145 115 V85 L220 115 V70 L350 70 V155Z" fill="#cbd9e8" stroke="#31577f" stroke-width="4"/><rect x="260" y="25" width="30" height="45" fill="#8ca6c0"/><path d="M275 25 Q255 10 270 2 Q300 15 290 25" fill="#94a3b8"/><g fill="#fff"><rect x="95" y="125" width="25" height="30"/><rect x="160" y="125" width="25" height="30"/><rect x="235" y="120" width="25" height="35"/></g>',
+                march:'<path d="M50 145 Q120 90 190 125 T370 100" fill="none" stroke="#c28b4b" stroke-width="8"/><g fill="#31577f"><circle cx="135" cy="55" r="13"/><path d="M125 70 L112 120 L150 120 L143 70Z"/><circle cx="195" cy="60" r="13"/><path d="M185 75 L173 125 L210 125 L203 75Z"/></g><path d="M145 85 L170 65 M205 85 L230 70" stroke="#b45309" stroke-width="6"/><text x="210" y="175" text-anchor="middle" font-size="14" fill="#142b4a">People's march / protest</text>',
+                flags:'<path d="M100 25 V165 M100 30 L265 30 L240 72 L100 72Z" fill="#f59e0b" stroke="#31577f" stroke-width="3"/><path d="M100 72 H240 V114 H100Z" fill="#fff" stroke="#31577f" stroke-width="2"/><path d="M100 114 H265 L240 155 H100Z" fill="#16845b" stroke="#31577f" stroke-width="3"/><circle cx="170" cy="92" r="14" fill="none" stroke="#2563eb" stroke-width="3"/>',
+                globe:'<circle cx="210" cy="90" r="67" fill="#dbeafe" stroke="#31577f" stroke-width="4"/><path d="M150 60 Q210 35 270 60 M145 105 Q210 130 275 105 M210 23 Q170 90 210 157 M210 23 Q250 90 210 157" fill="none" stroke="#16845b" stroke-width="3"/><path d="M170 55 L190 45 205 70 195 95 175 88Z M225 105 L250 85 260 115 240 135Z" fill="#86b98d"/>',
+                books:'<path d="M75 55 Q140 25 210 60 V150 Q140 115 75 145Z" fill="#dbeafe" stroke="#31577f" stroke-width="4"/><path d="M210 60 Q280 25 345 55 V145 Q280 115 210 150Z" fill="#fef3c7" stroke="#31577f" stroke-width="4"/><path d="M210 60 V150" stroke="#31577f" stroke-width="4"/><path d="M95 80 Q145 60 185 82 M95 100 Q145 80 185 102 M235 82 Q285 60 325 80 M235 102 Q285 80 325 100" stroke="#8ca6c0" stroke-width="3"/>',
+                gears:'<circle cx="165" cy="95" r="48" fill="#dbeafe" stroke="#31577f" stroke-width="9"/><circle cx="165" cy="95" r="13" fill="#31577f"/><circle cx="260" cy="105" r="34" fill="#fde7c2" stroke="#b45309" stroke-width="8"/><circle cx="260" cy="105" r="10" fill="#b45309"/><path d="M165 35 V20 M165 155 V170 M105 95 H90 M225 95 H240 M260 61 V48 M260 149 V162 M216 105 H203 M294 105 H308" stroke="#31577f" stroke-width="9"/>'
+              };
+              return '<div class="mva-vp-art"><svg '+common+'>'+ (drawings[kind]||drawings.books)+'</svg></div>';
+            };
+            const history=[
+              ['National Movement','Identify the object shown. How did it become a symbol of self-reliance in India?','wheel','The object is a charkha (spinning wheel). It symbolised self-reliance and the use of khadi. Gandhi encouraged people to spin yarn and wear khadi as a peaceful rejection of imported British textiles.'],
+              ['Print Culture','Identify the machine represented. Explain one major effect of its development on society.','press','It represents a printing press. Printing made books and newspapers easier and cheaper to reproduce, widened access to knowledge, encouraged debate and helped new religious, social and political ideas circulate.'],
+              ['Industrialisation','What type of building is illustrated? Mention two changes brought by factories.','mill','The illustration represents a factory or mill. Factory production increased the scale and speed of manufacturing, brought workers together at one workplace and encouraged urban growth. It also changed traditional craft and labour patterns.'],
+              ['Civil Disobedience','What kind of public action is illustrated? Why were mass participation and non-violence important?','march','It depicts a public march or protest. Mass participation showed that colonial rule lacked popular consent. Non-violence helped bring diverse groups into the movement and gave the protest moral and political strength.'],
+              ['Nationalism in India','Identify the national flag motif. What did national symbols help create?','flags','The illustration represents the national flag. Shared symbols helped people imagine a common nation, express unity and communicate resistance to colonial rule. The historical flags used by nationalists changed over time.'],
+              ['Global World','What does the globe represent in the context of the making of a global world?','globe','The globe represents growing global connections. Trade, migration, investment, technology and the movement of ideas linked distant regions and shaped economies and societies.'],
+              ['Print Culture','What do the books represent? Give two ways printed material influenced public life.','books','Books represent printed literature and knowledge. Printed material spread education and reformist ideas, supported public discussion and allowed readers to engage with religious, scientific and political debates.'],
+              ['Age of Industrialisation','Identify the mechanical components shown. How did machinery affect production?','gears','The gears represent machinery used in mechanised production. Machines increased output and standardised many processes, while also changing the skills, pace and organisation of workers.']
+            ];
+            const mapShape='<path d="M183 12 L216 27 228 48 250 60 241 79 258 97 244 119 257 139 236 157 226 183 207 198 198 224 178 250 160 231 147 212 137 190 120 177 130 153 111 135 128 113 121 92 142 75 143 51 161 37Z" fill="#e8f0f8" stroke="#31577f" stroke-width="3"/><path d="M146 80 L237 112 M126 135 L244 145 M140 180 L226 184" stroke="#9bb1c9" stroke-width="2" fill="none"/>';
+            const pin=(x,y,n)=>'<circle cx="'+x+'" cy="'+y+'" r="12" fill="#2563eb" stroke="white" stroke-width="2"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="white" font-size="11" font-weight="bold">'+n+'</text>';
+            const maps=[
+              ['History map work','Locate Champaran in Bihar. Which movement is associated with Gandhi’s intervention there?','Champaran (Bihar)','Champaran Satyagraha (1917), associated with indigo cultivators and Gandhi’s early satyagraha in India.',150,70],
+              ['History map work','Locate Kheda in Gujarat. Which struggle took place there in 1918?','Kheda (Gujarat)','The Kheda Satyagraha (1918), a peasant campaign seeking suspension of revenue collection after crop failure.',180,145],
+              ['History map work','Locate Ahmedabad in Gujarat. Which workers’ struggle is associated with this city in 1918?','Ahmedabad (Gujarat)','The Ahmedabad Mill Workers’ Strike (1918), in which Gandhi supported textile workers seeking a wage increase.',170,165],
+              ['History map work','Locate Amritsar in Punjab. Which tragic event of 1919 took place here?','Amritsar (Punjab)','The Jallianwala Bagh massacre took place in Amritsar on 13 April 1919.',155,58],
+              ['History map work','Locate Dandi on the Gujarat coast. Which 1930 event ended at this place?','Dandi (Gujarat)','The Salt March ended at Dandi in April 1930, where Gandhi openly broke the colonial salt law.',145,170],
+              ['Geography map work','Identify the Himalayan region on the map. Name one major river system originating in this mountain region.','Himalayan region','The Himalayan region is the northern mountain belt. The Ganga and its tributaries are part of the major Himalayan river system.',185,35],
+              ['Geography map work','Identify the broad northern plain. Name the type of soil widely deposited there by rivers.','Northern Plains','Alluvial soil, deposited by rivers, is widespread in the Northern Plains and supports intensive agriculture.',170,78],
+              ['Geography map work','Locate the western coastal side of India. Name the sea bordering this coast.','Arabian Sea','The Arabian Sea lies to the west of India. The western coastal plain includes important ports and fishing centres.',110,150],
+              ['Geography map work','Locate the eastern coastal side. Name the water body bordering it.','Bay of Bengal','The Bay of Bengal lies to the east of India. Major river deltas and important ports occur along this coast.',245,150],
+              ['Geography map work','Identify the southern plateau region. Mention one important resource found in parts of this region.','Peninsular Plateau','The Peninsular Plateau is an ancient region rich in several minerals, including iron ore, manganese and bauxite in different belts.',175,195],
+              ['Geography map work','Locate the west-central part of India. Name one major multipurpose river valley project in this broad region.','Narmada Valley region','The Narmada Valley includes the Sardar Sarovar Project in Gujarat and the Indira Sagar Project in Madhya Pradesh. Check the exact syllabus list for the examination year.',150,135],
+              ['Geography map work','Locate the north-eastern part of India. Name one major river flowing through Assam.','Brahmaputra valley','The Brahmaputra flows through Assam and forms a wide alluvial valley. It is important for agriculture, transport and hydropower potential.',240,95]
+            ];
+            function card(q,i,isMap){
+              const el=document.createElement('article');el.className='mva-vp-card';
+              const title=document.createElement('div');title.innerHTML='<div class="mva-vp-meta">'+q[0]+' • Question '+(i+1)+'</div><h3>'+q[1]+'</h3>';el.appendChild(title);
+              if(isMap){
+                const box=document.createElement('div');box.className='mva-vp-art';
+                box.innerHTML='<svg viewBox="0 0 360 270" role="img" aria-label="Schematic India locator map">'+mapShape+pin(q[4],q[5],i+1)+'</svg>';
+                el.appendChild(box);
+                const note=document.createElement('div');note.className='mva-vp-mapnote';note.textContent='Schematic locator only — not to scale. Use an atlas or official outline map to practise exact placement.';el.appendChild(note);
+              }else{
+                const artbox=document.createElement('div');artbox.innerHTML=art(q[2]);el.appendChild(artbox);
+              }
+              const b=document.createElement('button');b.type='button';b.className='mva-vp-show';b.textContent='Show answer';el.appendChild(b);
+              const ans=document.createElement('div');ans.className='mva-vp-answer';ans.innerHTML='<b>Answer: '+q[2]+'</b><br>'+q[3];el.appendChild(ans);
+              b.addEventListener('click',()=>{const open=ans.style.display==='block';ans.style.display=open?'none':'block';b.textContent=open?'Show answer':'Hide answer';});
+              return el;
+            }
+            function render(which){
+              host.innerHTML='';
+              (which==='maps'?maps:history).forEach((q,i)=>host.appendChild(card(q,i,which==='maps')));
+              const foot=document.createElement('p');foot.className='mva-vp-meta';foot.textContent=which==='maps'?'12 map questions. For exact map-pointing assessment, practise on a blank official India map.':'8 original picture-based questions with illustrated visual clues.';host.appendChild(foot);
+            }
+            root.querySelectorAll('[data-vp]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-vp]').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.vp)}));
+            render('history');
+          })();
+          </script>
+          """
+              s=s.replace('</body>',block+'\n</body>',1)
+              p.write_text(s)
+              print('Added original offline visual practice: 8 picture questions + 12 map questions.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
