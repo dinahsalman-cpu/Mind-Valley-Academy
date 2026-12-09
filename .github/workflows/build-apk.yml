@@ -504,6 +504,71 @@ jobs:
               p.write_text(s)
               print('Added section selector and question-count selector for mock tests.')
           PY
+      - name: Remove student profile creation and refresh home screen
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          # Remove the student profile creator and profile-history panel injected by earlier builds.
+          s,n=re.subn(r'<style id="mva-student-center-v2">.*?</script>', '', s, count=1, flags=re.S)
+          # Remove the earlier single-name / role profile creator and replace it with a clean learning overview.
+          old='<div class="panel profilePanel"><div class="sectionHead"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>Welcome back</h2></div><span class="livePill">● Offline ready</span></div><div class="row profileRow"><div><label for="student">Your name</label><input id="student" placeholder="Enter your name" autocomplete="name"></div><div><label for="role">I am a</label><select id="role"><option>Student</option><option>Teacher</option><option>Admin</option></select></div></div><div class="statsGrid"><div class="statTile"><span id="statTests">0</span><small>Tests completed</small></div><div class="statTile"><span id="statAccuracy">—</span><small>Average score</small></div><div class="statTile"><span id="statSaved">0</span><small>Saved questions</small></div></div></div>'
+          new='<input id="student" type="hidden" value=""><select id="role" hidden><option selected>Student</option></select><div class="panel mva-overview"><div class="sectionHead"><div><span class="eyebrow">YOUR LEARNING DASHBOARD</span><h2>Learn. Practise. Improve.</h2></div><span class="livePill">● Offline ready</span></div><p class="muted">Pick a subject, explore the study library or take a practice test. No student profile is required.</p><div class="statsGrid"><div class="statTile"><span id="statTests">0</span><small>Tests completed</small></div><div class="statTile"><span id="statAccuracy">—</span><small>Average score</small></div><div class="statTile"><span id="statSaved">0</span><small>Saved questions</small></div></div></div>'
+          if old not in s:
+              raise SystemExit('Could not locate the original student profile panel; stopping safely.')
+          s=s.replace(old,new,1)
+          # Remove the student-name persistence helper and its profile-specific status text.
+          s=re.sub(r'<script id="mva-profile-persistence">.*?</script>', '', s, count=1, flags=re.S)
+          s=re.sub(r'<div class="mva-credit">Mind Valley Academy<br><strong>Created by Salman Qureshi</strong></div>', '', s, count=1)
+          # Remove the separate About this learning app card as requested.
+          s,n_about=re.subn(r'<div class="panel"><h2>About this learning app</h2>.*?</div>', '', s, count=1, flags=re.S)
+          if n_about != 1:
+              raise SystemExit('Could not locate the About this learning app card; stopping safely.')
+          # Remove the redundant role-specific workspace card; keep the learning and practice areas.
+          role='<div class="panel rolePanel" id="rolePanel"><div class="sectionHead"><div><span class="eyebrow">ACADEMY WORKSPACE</span><h2 id="roleHeading">Student space</h2></div></div><p id="roleDescription" class="muted">Build a steady learning habit with practice and revision.</p><div id="roleDetails" class="roleDetails"></div></div>'
+          if role in s: s=s.replace(role,'',1)
+          # Modern, compact app home: clearer hierarchy, richer subject cards and touch-friendly actions.
+          modern="""
+          <style id="mva-modern-home-v2">
+          :root{--mva-ink:#142b4a;--mva-blue:#315eea;--mva-teal:#0b9b91;--mva-line:#e1e9f3}
+          body{background:radial-gradient(ellipse at 5% 0%,#dceaff 0,transparent 34%),radial-gradient(ellipse at 100% 10%,#d8f5ed 0,transparent 30%),#f5f8fc!important;color:#172b45}
+          header{position:relative;overflow:hidden;background:linear-gradient(125deg,#102947 0%,#1d4773 58%,#087f82 100%)!important;padding-top:28px!important;padding-bottom:28px!important}
+          header:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-65px;top:-90px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025)}
+          header h1{color:#fff!important;font-size:clamp(24px,6vw,32px)!important;letter-spacing:-.04em}
+          header p{color:rgba(255,255,255,.78)!important;letter-spacing:.08em;font-size:10px!important}
+          main{max-width:900px!important;padding-top:18px!important}
+          .welcome{background:linear-gradient(125deg,#17375d,#245b82 65%,#087f82)!important;color:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 14px 32px rgba(23,55,93,.18)!important;overflow:hidden;position:relative}
+          .welcome h2,.welcome .eyebrow,.welcome .muted{color:#fff!important}.welcome .muted{opacity:.82}
+          .welcomeMark{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2);border-radius:18px}
+          .panel,.mva-overview{border:1px solid var(--mva-line)!important;border-radius:20px!important;box-shadow:0 8px 25px rgba(22,48,78,.055)!important;background:rgba(255,255,255,.97)!important}
+          .mva-overview{padding:19px!important}
+          .mva-overview h2{font-size:21px!important}
+          .statsGrid{gap:9px!important}.statTile{background:linear-gradient(145deg,#f5f8ff,#eef7f7)!important;border:1px solid #e3ebf5;border-radius:14px!important;padding:12px 8px!important}
+          .statTile span{color:#1e4f87!important;font-size:23px!important;font-weight:800}
+          .quickGrid{gap:11px!important}.quickCard{min-height:112px!important;text-align:left!important;border:1px solid #e1e9f3!important;border-radius:17px!important;background:#fff!important;box-shadow:0 6px 18px rgba(22,48,78,.055)!important;padding:16px!important}
+          .quickCard b{display:block;color:#17385f!important;font-size:14px}.quickCard small{display:block;color:#6b7b91!important;margin-top:5px}
+          .quickIcon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf1ff;color:#315eea;margin-bottom:8px}
+          .subjects{gap:10px!important}.subject{min-height:108px!important;text-align:left!important;border:1px solid #e0e9f3!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f6f9ff)!important;box-shadow:0 5px 16px rgba(22,48,78,.045)!important;padding:15px!important}
+          .subject b{display:block;font-size:14px;color:#17385f!important}.subject small{display:block;color:#6c7e94!important;margin-top:7px}
+          .sectionHead{align-items:center}.sectionHead h2{letter-spacing:-.03em}
+          .eyebrow{color:#3972a9!important;font-weight:800;letter-spacing:.11em}
+          button.primary,.primary{background:linear-gradient(115deg,#315eea,#0b9b91)!important;color:#fff!important;box-shadow:0 7px 16px rgba(49,94,234,.2)!important}
+          button.soft,.soft{background:#edf3fb!important;color:#244c78!important}
+          .actionRow{gap:9px!important}.actionRow button{flex:1}
+          .livePill{background:#e9f8f2!important;color:#087e5a!important;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800}
+          .viewSection{border-radius:20px!important}
+          @media(max-width:440px){main{padding-left:13px!important;padding-right:13px!important}.quickCard{min-height:106px!important}.welcome{padding:17px!important}.statsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.statTile small{font-size:9px!important}}
+          </style>
+          """
+          if 'mva-modern-home-v2' not in s: s=s.replace('</head>',modern+'\\n</head>',1)
+          # No personal name is requested or needed in the test result.
+          s=s.replace("$('studentResult').textContent=\x60Student: \x24{$('student').value.trim()||'Student'}\x60;","$('studentResult').textContent='Mind Valley Academy • Practice result';",1)
+          p.write_text(s)
+          print('Removed profile creation, About card and role panel; refreshed the home screen.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
