@@ -420,6 +420,34 @@ jobs:
           else:
               print('Practice test start fix already present.')
           PY
+      - name: Fix missing mock test settings controls
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          old=""" let n=Math.min(parseInt($('count').value),pool.length);
+ pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode').value;reviewing=false;submitted=false;
+ $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');
+ seconds=parseInt($('minutes').value)*60;clearInterval(timerId);"""
+          new=""" const countControl=$('count');
+ let requestedCount=countControl ? parseInt(countControl.value,10) : 20;
+ if(!Number.isFinite(requestedCount)||requestedCount<1) requestedCount=20;
+ let n=Math.min(requestedCount,pool.length);
+ pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode') ? $('mode').value : 'exam';reviewing=false;submitted=false;
+ $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');
+ const minutesControl=$('minutes');
+ seconds=minutesControl ? (parseInt(minutesControl.value,10)||0)*60 : 0;clearInterval(timerId);"""
+          if old in s:
+              s=s.replace(old,new,1)
+              p.write_text(s)
+              print('Fixed missing count/mode/minutes controls: defaults to 20 questions, exam mode and no timer.')
+          elif 'const countControl=$(\'count\')' in s:
+              print('Mock test settings fix already present.')
+          else:
+              raise SystemExit('Could not find exact start() code; no changes made.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
