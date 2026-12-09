@@ -569,6 +569,62 @@ jobs:
           p.write_text(s)
           print('Removed profile creation, About card and role panel; refreshed the home screen.')
           PY
+      - name: Add persistent home navigation button
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          marker='mva-global-home-navigation-v1'
+          if marker in s:
+              print('Global home navigation already present.')
+          else:
+              patch = r"""
+          <style id="mva-global-home-navigation-v1">
+          #mva-global-home{position:fixed;z-index:9999;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);display:none;align-items:center;gap:7px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(120deg,#244fda,#078f87);color:#fff;font-size:13px;font-weight:800;box-shadow:0 7px 22px rgba(20,54,112,.28);cursor:pointer}
+          #mva-global-home:active{transform:scale(.97)}
+          #mva-global-home .mva-home-icon{font-size:17px;line-height:1}
+          body.mva-inner-screen{padding-top:8px}
+          </style>
+          <button id="mva-global-home" type="button" aria-label="Go back to home screen"><span class="mva-home-icon">⌂</span><span>Home</span></button>
+          <script>
+          (function(){
+            var button=document.getElementById('mva-global-home');
+            if(!button)return;
+            function visible(id){
+              var el=document.getElementById(id);
+              return !!el && !el.classList.contains('hide') && getComputedStyle(el).display!=='none';
+            }
+            function refresh(){
+              var atHome=visible('home');
+              button.style.display=atHome?'none':'inline-flex';
+            }
+            button.addEventListener('click',function(){
+              if(visible('quiz')){
+                if(!window.confirm('Go back to the home screen? Your current test answers will be lost.'))return;
+                if(typeof window.home==='function')window.home();
+                else if(typeof window.showView==='function')window.showView('home');
+              }else if(typeof window.showView==='function'){
+                window.showView('home');
+              }else if(typeof window.home==='function'){
+                window.home();
+              }
+              window.scrollTo(0,0);
+              setTimeout(refresh,0);
+            });
+            var observer=new MutationObserver(refresh);
+            observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']});
+            document.addEventListener('click',function(){setTimeout(refresh,0)},true);
+            refresh();
+          })();
+          </script>
+          """
+              if '</body>' not in s: raise SystemExit('Could not find closing body tag.')
+              s=s.replace('</body>',patch+'\\n</body>',1)
+              p.write_text(s)
+              print('Added a floating Home navigation button to inner screens and test/result views.')
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
