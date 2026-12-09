@@ -22,7 +22,15 @@ jobs:
           echo "=== PROJECT FILES ==="
           find app -type f | sort | head -200
           echo "=== PROFILE AND TEST CODE REFERENCES ==="
-          grep -RniE 'student|profile|practice.?test|submit.?test|total.?marks|score|selected' app --include='*.js' --include='*.html' --include='*.kt' --include='*.java' | head -200 || true
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          for key in ['updateDashboard','localData','function choose','function finish','function init']:
+              i=s.find(key)
+              print('\n===== CONTEXT:',key,'at',i,'=====')
+              if i >= 0: print(s[max(0,i-1800):i+3500])
+          PY
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
