@@ -14,11 +14,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Extract ZIP
+      - name: Extract latest source ZIP
         run: |
+          set -e
           mkdir -p app
-          for f in *.zip; do [ -e "$f" ] && unzip -o "$f" -d app; done
-          ls -R app | head -50
+          unzip -o "Mind_Valley_Academy_Tarana_v3.1.0_COMPLETE_Source.zip" -d app
+          echo "=== PROJECT FILES ==="
+          find app -type f | sort | head -200
+          echo "=== PROFILE AND TEST CODE REFERENCES ==="
+          grep -RniE 'student|profile|practice.?test|submit.?test|total.?marks|score|selected' app --include='*.js' --include='*.html' --include='*.kt' --include='*.java' | head -200 || true
       - name: Build APK
         run: |
           S=$(find app -name 'settings.gradle*' | head -1)
