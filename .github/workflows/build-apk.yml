@@ -425,28 +425,15 @@ jobs:
           set -e
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p=Path('app/app/src/main/assets/index.html')
           s=p.read_text()
-          old=""" let n=Math.min(parseInt($('count').value),pool.length);
- pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode').value;reviewing=false;submitted=false;
- $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');
- seconds=parseInt($('minutes').value)*60;clearInterval(timerId);"""
-          new=""" const countControl=$('count');
- let requestedCount=countControl ? parseInt(countControl.value,10) : 20;
- if(!Number.isFinite(requestedCount)||requestedCount<1) requestedCount=20;
- let n=Math.min(requestedCount,pool.length);
- pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode') ? $('mode').value : 'exam';reviewing=false;submitted=false;
- $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');
- const minutesControl=$('minutes');
- seconds=minutesControl ? (parseInt(minutesControl.value,10)||0)*60 : 0;clearInterval(timerId);"""
-          if old in s:
-              s=s.replace(old,new,1)
-              p.write_text(s)
-              print('Fixed missing count/mode/minutes controls: defaults to 20 questions, exam mode and no timer.')
-          elif 'const countControl=$(\'count\')' in s:
-              print('Mock test settings fix already present.')
-          else:
-              raise SystemExit('Could not find exact start() code; no changes made.')
+          pattern=r"let n=Math\.min\(parseInt\(\$\('count'\)\.value\),pool\.length\);[\s\S]*?seconds=parseInt\(\$\('minutes'\)\.value\)\*60;clearInterval\(timerId\);"
+          replacement="""const countControl=$('count');\n let requestedCount=countControl ? parseInt(countControl.value,10) : 20;\n if(!Number.isFinite(requestedCount)||requestedCount<1) requestedCount=20;\n let n=Math.min(requestedCount,pool.length);\n pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode') ? $('mode').value : 'exam';reviewing=false;submitted=false;\n $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');\n const minutesControl=$('minutes');\n seconds=minutesControl ? (parseInt(minutesControl.value,10)||0)*60 : 0;clearInterval(timerId);"""
+          s2,n=re.subn(pattern,lambda m:replacement,s,count=1)
+          if n!=1 and 'const countControl=$(\'count\')' not in s: raise SystemExit('Could not safely locate original mock-test settings code')
+          p.write_text(s2)
+          print('Mock-test settings now safely default to 20 questions, exam mode and no timer when optional controls are absent.')
           PY
       - name: Build APK
         run: |
