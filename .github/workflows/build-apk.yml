@@ -110,6 +110,87 @@ jobs:
           </script>
           """
               s=s.replace('</body>',js+'\\n<div class="mva-credit">Mind Valley Academy<br><strong>Created by Salman Qureshi</strong></div>\\n</body>',1)
+          # Add offline student profiles and per-student mock-test history.
+          if 'mva-student-center-v2' not in s:
+              center = """
+          <style id="mva-student-center-v2">
+          .mva-center{margin:16px 0;padding:18px;border:1px solid #dce6f1;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(20,43,74,.07)}
+          .mva-center h3{margin:0 0 8px}.mva-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+          .mva-center input,.mva-center select{width:100%;min-width:0;margin:4px 0 10px}
+          .mva-actions{display:flex;gap:8px;flex-wrap:wrap}.mva-list{padding-left:18px}.mva-muted{color:#64748b;font-size:12px}
+          @media(max-width:480px){.mva-grid{grid-template-columns:1fr}}
+          </style>
+          <section class="mva-center" id="mva-student-center-v2">
+            <h3>Student Profile</h3>
+            <p class="mva-muted">Create or select your profile. Your profile and test history stay on this device.</p>
+            <div class="mva-grid">
+              <label>Student name<input id="mva-name" autocomplete="name" placeholder="Full name"></label>
+              <label>Class<select id="mva-class"><option value="">Select class</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+              <label>Roll number<input id="mva-roll" placeholder="Roll number"></label>
+              <label>Choose profile<select id="mva-profile"><option value="">No profile selected</option></select></label>
+            </div>
+            <div class="mva-actions"><button type="button" class="primary" id="mva-save-profile">Create / Save Profile</button><button type="button" class="soft" id="mva-new-profile">New Student</button></div>
+            <p id="mva-profile-message" class="mva-muted" aria-live="polite"></p>
+            <hr>
+            <h3>My Progress</h3><p id="mva-progress-summary" class="mva-muted">Select a student profile to view progress.</p>
+            <ol id="mva-progress-list" class="mva-list"></ol>
+          </section>
+          <script id="mva-student-center-script-v2">
+          (function(){
+            const KEY='mva_students_v2', ACTIVE='mva_active_student_v2', HISTORY='mva_test_history_v2';
+            const $=id=>document.getElementById(id);
+            const safeRead=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
+            let students=safeRead(KEY,[]), history=safeRead(HISTORY,[]);
+            if(!Array.isArray(students))students=[]; if(!Array.isArray(history))history=[];
+            const profile=$('mva-profile'), name=$('mva-name'), cls=$('mva-class'), roll=$('mva-roll');
+            const message=$('mva-profile-message'), summary=$('mva-progress-summary'), list=$('mva-progress-list');
+            function active(){return localStorage.getItem(ACTIVE)||''}
+            function current(){return students.find(x=>x.id===active())||null}
+            function persist(){localStorage.setItem(KEY,JSON.stringify(students));localStorage.setItem(HISTORY,JSON.stringify(history))}
+            function refresh(){
+              const selected=active(); profile.innerHTML='<option value="">Select student</option>';
+              students.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+' • Class '+x.className+' • Roll '+x.roll;profile.appendChild(o)});
+              profile.value=selected;
+              const p=current(); if(p){name.value=p.name;cls.value=p.className;roll.value=p.roll;
+                const input=$('student');if(input){input.value=p.name;input.dispatchEvent(new Event('input',{bubbles:true}));}
+                const role=$('role');if(role){const opt=[...role.options].find(o=>/student/i.test(o.text+' '+o.value));if(opt)role.value=opt.value;}
+              }
+              const rows=history.filter(x=>x.studentId===selected).slice().reverse();
+              summary.textContent=p?(rows.length+' mock test(s) completed by '+p.name+'. Best score: '+(rows.length?Math.max(...rows.map(x=>x.percent))+'%':'Not available yet')+'.'):'Select a student profile to view progress.';
+              list.innerHTML=''; rows.forEach(x=>{const li=document.createElement('li');li.textContent=x.date+' — '+x.title+' — '+x.scoreText;list.appendChild(li)});
+            }
+            $('mva-save-profile').addEventListener('click',()=>{
+              const n=name.value.trim(), c=cls.value, r=roll.value.trim();
+              if(!n||!c||!r){message.textContent='Please enter name, class and roll number.';return;}
+              let p=current();
+              if(!p){p={id:'stu_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)};students.push(p)}
+              Object.assign(p,{name:n,className:c,roll:r});localStorage.setItem(ACTIVE,p.id);persist();refresh();message.textContent='Profile saved on this device.';
+            });
+            $('mva-new-profile').addEventListener('click',()=>{localStorage.removeItem(ACTIVE);name.value='';cls.value='';roll.value='';refresh();message.textContent='Enter details to create another student profile.'});
+            profile.addEventListener('change',()=>{if(profile.value)localStorage.setItem(ACTIVE,profile.value);else localStorage.removeItem(ACTIVE);refresh()});
+            const oldFinish=window.finish;
+            if(typeof oldFinish==='function'&&!window.finish.__mvaWrapped){
+              const wrapped=function(){
+                const before=$('result')?$('result').innerText:'';
+                const out=oldFinish.apply(this,arguments);
+                setTimeout(()=>{
+                  const p=current();if(!p)return;
+                  const text=(($('result')&&$('result').innerText)||before||'Test completed').replace(/\s+/g,' ').trim();
+                  const scoreMatch=text.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+                  const percentMatch=text.match(/(\d+(?:\.\d+)?)\s*%/);
+                  const percent=percentMatch?Number(percentMatch[1]):(scoreMatch&&Number(scoreMatch[2])?Math.round(Number(scoreMatch[1])/Number(scoreMatch[2])*100):0);
+                  history.push({studentId:p.id,date:new Date().toLocaleString(),title:'Mock Test',scoreText:text.slice(0,180),percent});
+                  persist();refresh();
+                },250);
+                return out;
+              };
+              wrapped.__mvaWrapped=true;window.finish=wrapped;
+            }
+            refresh();
+          })();
+          </script>
+          """
+              s=s.replace('</body>',center+'\\n</body>',1)
           html.write_text(s)
           # Create consistent launcher icons from the academy's existing logo artwork.
           logo=root/'assets/academy-logo.png'
