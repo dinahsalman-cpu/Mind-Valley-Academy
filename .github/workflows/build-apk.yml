@@ -26,10 +26,17 @@ jobs:
           from pathlib import Path
           p=Path('app/app/src/main/assets/index.html')
           s=p.read_text()
-          for key in ['updateDashboard','localData','function choose','function finish','function init']:
+          for key in ['updateDashboard','localData','function choose','function finish','function init','function start','function begin','Start Practice Test','onclick']:
               i=s.find(key)
-              print('\n===== CONTEXT:',key,'at',i,'=====')
-              if i >= 0: print(s[max(0,i-1800):i+3500])
+              print('\\n===== CONTEXT:',key,'at',i,'=====')
+              if i >= 0: print(s[max(0,i-4000):i+5000])
+          import re
+          print('\\n===== START/TEST BUTTON ELEMENTS =====')
+          for m in re.finditer(r'<(?:button|a)\\b[^>]*(?:start|practice|test)[^>]*>.*?</(?:button|a)>',s,re.I|re.S):
+              print(m.group(0)[:1200])
+          print('\\n===== START/TEST HANDLER DECLARATIONS =====')
+          for m in re.finditer(r'(?:function\\s+\\w*(?:start|begin|test|quiz)\\w*\\s*\\([^)]*\\)|(?:const|let|var)\\s+\\w*(?:start|begin|test|quiz)\\w*\\s*=)',s,re.I):
+              print(s[max(0,m.start()-250):min(len(s),m.start()+1100)])
           PY
       - name: Upgrade profile, mock test and visual branding
         run: |
