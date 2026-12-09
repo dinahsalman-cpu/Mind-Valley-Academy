@@ -625,71 +625,56 @@ jobs:
               p.write_text(s)
               print('Added a floating Home navigation button to inner screens and test/result views.')
           PY
-      - name: Apply modern Mind Valley Academy launcher and home icons
+      - name: Apply MVA monogram launcher icon
         run: |
           set -e
           python3 - <<'PY'
           from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
           import re
-          from PIL import Image, ImageDraw
-          # Create crisp fallback launcher PNGs for older Android versions.
           res=Path('app/app/src/main/res')
-          (res/'drawable').mkdir(parents=True,exist_ok=True)
           (res/'mipmap-anydpi-v26').mkdir(parents=True,exist_ok=True)
+          (res/'values').mkdir(exist_ok=True)
+          (res/'values/mva_launcher_colors.xml').write_text('<resources><color name="mva_launcher_background">#102B50</color></resources>')
           fg='''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#071F57" android:pathData="M0,0h108v108h-108z"/>
-            <path android:fillColor="#123C91" android:pathData="M0,0h108v108h-108z"/>
-            <path android:fillColor="#FFFFFF" android:pathData="M15,54 C26,47 39,48 53,59 C67,48 82,47 93,54 L93,82 C78,75 65,78 53,89 C41,78 28,75 15,82 Z"/>
-            <path android:fillColor="#DCEBFF" android:pathData="M53,59 L53,89 C41,78 28,75 15,82 L15,54 C26,47 39,48 53,59 Z"/>
-            <path android:fillColor="#FFC928" android:pathData="M17,35 L53,20 L91,35 L54,51 Z"/>
-            <path android:fillColor="#F5A900" android:pathData="M53,51 L91,35 L91,42 L54,58 L17,42 L17,35 Z"/>
-            <path android:fillColor="#FFC928" android:pathData="M86,38 L89,38 L89,59 L86,59 Z"/>
-            <path android:fillColor="#FFC928" android:pathData="M83,59 C83,54 92,54 92,59 C92,64 83,64 83,59 Z"/>
-            <path android:fillColor="#FFFFFF" android:pathData="M53,61 L53,84"/>
-            <path android:fillColor="#FFC928" android:pathData="M53,13 L55,19 L62,20 L56,24 L55,31 L51,25 L44,24 L50,20 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M18,83 L18,39 L31,39 L44,61 L57,39 L70,39 L70,83 L56,83 L56,61 L44,80 L32,61 L32,83 Z"/>
+            <path android:fillColor="#FFC83D" android:pathData="M38,25 L54,17 L72,25 L55,33 Z"/>
+            <path android:fillColor="#E9A91B" android:pathData="M38,25 L55,33 L72,25 L72,29 L55,37 L38,29 Z"/>
+            <path android:fillColor="#FFC83D" android:pathData="M69,27 L72,27 L72,39 L69,39 Z"/>
+            <path android:fillColor="#FFC83D" android:pathData="M66,39 C66,35 75,35 75,39 C75,43 66,43 66,39 Z"/>
           </vector>'''
+          (res/'drawable').mkdir(exist_ok=True)
           (res/'drawable/mva_launcher_foreground.xml').write_text(fg)
-          adaptive='''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@color/mva_launcher_background"/>
-            <foreground android:drawable="@drawable/mva_launcher_foreground"/>
-          </adaptive-icon>'''
+          adaptive='''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/mva_launcher_background"/><foreground android:drawable="@drawable/mva_launcher_foreground"/></adaptive-icon>'''
           (res/'mipmap-anydpi-v26/ic_launcher.xml').write_text(adaptive)
           (res/'mipmap-anydpi-v26/ic_launcher_round.xml').write_text(adaptive)
-          values=res/'values'; values.mkdir(exist_ok=True)
-          colors=values/'mva_launcher_colors.xml'
-          colors.write_text('''<resources><color name="mva_launcher_background">#071F57</color></resources>''')
           for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
             d=res/f'mipmap-{density}'; d.mkdir(parents=True,exist_ok=True)
-            im=Image.new('RGB',(size,size),'#071F57'); dr=ImageDraw.Draw(im)
-            # Subtle inset blue tile, open book, golden graduation cap and star.
-            m=int(size*.045); dr.rounded_rectangle((m,m,size-m,size-m),radius=int(size*.22),fill='#123C91')
-            dr.polygon([(size*.13,size*.53),(size*.30,size*.48),(size*.50,size*.59),(size*.70,size*.48),(size*.87,size*.53),(size*.87,size*.78),(size*.69,size*.73),(size*.50,size*.84),(size*.31,size*.73),(size*.13,size*.78)],fill='white')
-            dr.line([(size*.50,size*.59),(size*.50,size*.84)],fill='#9FC5FF',width=max(1,size//45))
-            dr.polygon([(size*.14,size*.34),(size*.50,size*.19),(size*.88,size*.34),(size*.51,size*.50)],fill='#FFC928')
-            dr.polygon([(size*.14,size*.34),(size*.51,size*.50),(size*.88,size*.34),(size*.88,size*.41),(size*.51,size*.57),(size*.14,size*.41)],fill='#F5A900')
-            dr.line([(size*.84,size*.37),(size*.84,size*.57)],fill='#FFC928',width=max(1,size//30))
-            r=size*.025; dr.ellipse((size*.84-r,size*.56-r,size*.84+r,size*.56+r),fill='#FFC928')
-            dr.polygon([(size*.50,size*.09),(size*.525,size*.16),(size*.60,size*.17),(size*.54,size*.22),(size*.55,size*.29),(size*.50,size*.24),(size*.44,size*.29),(size*.46,size*.22),(size*.40,size*.17),(size*.475,size*.16)],fill='#FFC928')
+            im=Image.new('RGB',(size,size),'#102B50')
+            draw=ImageDraw.Draw(im)
+            pad=int(size*.045)
+            draw.rounded_rectangle((pad,pad,size-pad,size-pad),radius=int(size*.22),fill='#173D68')
+            try: font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(size*.63))
+            except OSError: font=ImageFont.load_default()
+            box=draw.textbbox((0,0),'M',font=font)
+            tw,th=box[2]-box[0],box[3]-box[1]
+            draw.text(((size-tw)/2-box[0],size*.30-th/2-box[1]),'M',font=font,fill='white',stroke_width=max(0,size//96))
+            draw.polygon([(size*.29,size*.27),(size*.50,size*.17),(size*.72,size*.27),(size*.50,size*.37)],fill='#FFC83D')
+            draw.polygon([(size*.29,size*.27),(size*.50,size*.37),(size*.72,size*.27),(size*.72,size*.31),(size*.50,size*.41),(size*.29,size*.31)],fill='#E9A91B')
+            draw.line((size*.70,size*.29,size*.70,size*.43),fill='#FFC83D',width=max(1,size//32))
+            draw.ellipse((size*.675,size*.41,size*.725,size*.46),fill='#FFC83D')
             im.save(d/'ic_launcher.png',optimize=True)
             im.save(d/'ic_launcher_round.png',optimize=True)
-          # Point the Android launcher at the new adaptive icon.
           manifests=list(Path('app').rglob('src/main/AndroidManifest.xml'))
           if not manifests: raise SystemExit('AndroidManifest.xml not found.')
           for manifest in manifests:
             t=manifest.read_text()
-            t2,n=re.subn(r'<application\\b([^>]*)>',lambda m:'<application'+re.sub(r'\\s+android:(?:roundIcon|icon)="[^"]*"','',m.group(1))+' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">',t,count=1)
-            if n: manifest.write_text(t2)
-          # Add a matching compact emblem to the in-app home header.
-          html=Path('app/app/src/main/assets/index.html')
-          if html.exists():
-            s=html.read_text()
-            if 'mva-modern-launcher-icon-v1' not in s:
-              logo='''<span class="mva-brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 31Q20 24 32 35Q44 24 56 31V52Q43 45 32 55Q21 45 8 52Z" fill="#fff"/><path d="M8 21L32 9L56 21L32 34Z" fill="#FFC928"/><path d="M32 34L56 21V27L32 40L8 27V21Z" fill="#F5A900"/><path d="M49 23V38" stroke="#FFC928" stroke-width="3"/><path d="M46 39Q49 35 52 39L49 45Z" fill="#FFC928"/></svg></span>'''
-              s,n=re.subn(r'(<header\\b[^>]*>\\s*)',r'\\1'+logo,s,count=1,flags=re.I)
-              css='''<style id="mva-modern-launcher-icon-v1">.mva-brand-mark{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 0 10px;padding:8px;border-radius:16px;background:linear-gradient(145deg,#174aab,#071f57);box-shadow:0 7px 20px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2)}.mva-brand-mark svg{width:100%;height:100%}header h1{display:flex;align-items:center;gap:10px}</style>'''
-              s=s.replace('</head>',css+'\\n</head>',1)
-              html.write_text(s)
-          print('Created adaptive launcher icons, legacy density icons and matching in-app academy emblem.')
+            def patch(m):
+              attrs=re.sub(r'\\s+android:(?:roundIcon|icon)="[^"]*"','',m.group(1))
+              return '<application'+attrs+' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
+            t,n=re.subn(r'<application\\b([^>]*)>',patch,t,count=1)
+            if n: manifest.write_text(t)
+          print('Applied the new navy, white M and gold graduation-cap launcher icon. Home screen layout left unchanged.')
           PY
       - name: Build APK
         run: |
