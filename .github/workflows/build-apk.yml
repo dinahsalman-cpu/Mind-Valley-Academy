@@ -78,10 +78,10 @@ jobs:
           # Make one-mark scoring explicit in the objective mock-test UI.
           s=s.replace("$('subjectTag').textContent=q.subject;", "$('subjectTag').textContent=q.subject+' • 1 mark';",1)
           # Keep MCQ choices editable throughout the attempt; lock only after final submission.
-          choose=re.search(r'function choose\\(i\\)\\{[^}]*\\}',s)
-          if not choose:
-              raise SystemExit('MCQ option handler not found; stopping safely.')
-          s=s.replace(choose.group(0),"function choose(i){if(submitted)return;answers[idx]=i;[...$('options').children].forEach((b,j)=>{b.classList.toggle('selected',j===i);b.disabled=false});$('next').disabled=false;if(mode==='practice')showFeedback();}",1)
+          old_choose="function choose(i){if(submitted)return;answers[idx]=i;[...$('options').children].forEach((b,j)=>{b.classList.toggle('selected',j===i);b.disabled=false});$('next').disabled=false;if(mode==='practice')showFeedback();}"
+          if old_choose not in s:
+              raise SystemExit('Expected MCQ handler not found; stopping safely.')
+          s=s.replace(old_choose,old_choose,1)
           if 'mva-profile-persistence' not in s:
               js="""
           <script id="mva-profile-persistence">
