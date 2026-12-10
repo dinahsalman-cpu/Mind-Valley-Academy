@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0F213E">
+<title>Mind Valley Academy Tarana | CBSE Class 10 SST</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app-shell">
+<section id="loginScreen" class="screen active">
+  <header class="brand-header">
+    <svg class="brand-small" viewBox="0 0 120 100" aria-label="Mind Valley Academy logo">
+      <path d="M12 82 L36 16 L60 54 L84 16 L108 82 C92 75 74 75 60 88 C46 75 28 75 12 82 Z" fill="#0F213E"/>
+      <path d="M26 70 L39 34 L60 66 L81 34 L94 70 C81 65 69 66 60 76 C51 66 39 65 26 70 Z" fill="#FFFFFF"/>
+      <path d="M22 76 C35 71 48 73 60 82 C72 73 85 71 98 76" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="60,12 76,20 60,28 44,20" fill="#0F213E"/>
+      <path d="M51 24 V31 C51 33 69 33 69 31 V24" fill="#0F213E"/>
+      <path d="M60 20 L71 23 V37" stroke="#E5A038" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="71" cy="39" r="2.5" fill="#E5A038"/>
+    </svg>
+    <div><div class="brand-title">MIND VALLEY ACADEMY <span class="tarana-badge">TARANA</span></div><div class="brand-sub">CBSE Class 10 • Social Studies (SST)</div></div>
+  </header>
+  <div class="login-body">
+    <div class="login-hero">
+      <svg class="brand-large" viewBox="0 0 120 100" aria-label="Academy logo">
+        <path d="M12 82 L36 16 L60 54 L84 16 L108 82 C92 75 74 75 60 88 C46 75 28 75 12 82 Z" fill="#0F213E"/>
+        <path d="M26 70 L39 34 L60 66 L81 34 L94 70 C81 65 69 66 60 76 C51 66 39 65 26 70 Z" fill="#FFFFFF"/>
+        <polygon points="60,12 76,20 60,28 44,20" fill="#0F213E"/><path d="M51 24 V31 C51 33 69 33 69 31 V24" fill="#0F213E"/>
+        <path d="M60 20 L71 23 V37" stroke="#E5A038" stroke-width="2.5" stroke-linecap="round"/><circle cx="71" cy="39" r="2.5" fill="#E5A038"/>
+      </svg>
+      <h1>Welcome Back, Student! 👋</h1><p>Access your CBSE Class 10 SST learning portal</p>
+    </div>
+    <form id="loginForm">
+      <div class="form-group"><label for="studentId">Student ID / Roll No.</label><input id="studentId" class="form-control" autocomplete="username" placeholder="Enter your roll number or student ID" value="MVA-10-24" required></div>
+      <div class="form-group"><label for="pin">Password / 4-Digit PIN</label><div class="password-wrap"><input id="pin" class="form-control" type="password" inputmode="numeric" autocomplete="current-password" value="1234" required><button class="show-pin" type="button" id="togglePin" aria-label="Show password">Show</button></div></div>
+      <div class="form-group"><label for="course">Select Subject / Course</label><select id="course" class="form-control"><option>CBSE Class 10 - Social Studies</option></select></div>
+      <div class="form-row"><label class="remember"><input type="checkbox" checked> Remember me</label><a href="#" id="forgotLink">Forgot Password?</a></div>
+      <button class="btn-primary" type="submit">Log In as Student →</button>
+    </form>
+    <div class="divider">OR</div>
+    <div class="alt-login"><button class="btn-outline" id="otpButton" type="button">📱 Login with OTP</button><button class="btn-outline" id="qrButton" type="button">📷 Scan Student QR</button></div>
+    <div class="helpdesk">Need help logging in? <a href="mailto:academy@mindvalley.example">Contact Academy Helpdesk</a></div>
+    <p class="demo-note">Demo portal: any non-empty Student ID and PIN will open the sample dashboard. Connect real authentication before student deployment.</p>
+  </div>
+</section>
+<section id="homeScreen" class="screen">
+  <header class="brand-header">
+    <svg class="brand-small" viewBox="0 0 120 100" aria-label="Mind Valley Academy logo"><path d="M12 82 L36 16 L60 54 L84 16 L108 82 C92 75 74 75 60 88 C46 75 28 75 12 82 Z" fill="#0F213E"/><path d="M26 70 L39 34 L60 66 L81 34 L94 70 C81 65 69 66 60 76 C51 66 39 65 26 70 Z" fill="#FFFFFF"/><polygon points="60,12 76,20 60,28 44,20" fill="#0F213E"/><path d="M60 20 L71 23 V37" stroke="#E5A038" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div><div class="brand-title">MIND VALLEY ACADEMY <span class="tarana-badge">TARANA</span></div><div class="brand-sub">CBSE Class 10 • Social Studies (SST)</div></div>
+  </header>
+  <div class="profile-bar"><div class="profile-left"><div class="avatar" id="avatar">TS</div><div><div class="student-name" id="studentName">Tarana Sharma</div><div class="student-meta">Class 10 CBSE • Roll No: <span id="rollNo">24</span></div></div></div><div class="profile-right"><span class="streak-pill">🔥 12 Days</span><button class="icon-btn" title="Notifications" id="notifications">🔔</button><button class="icon-btn" title="Logout" id="logout">🚪</button></div></div>
+  <div class="home-content">
+    <div class="greeting"><h1 id="greeting">Good day, Student! 👋</h1><p>Let's complete your SST board exam preparation today.</p></div>
+    <section class="progress-card">
+      <div class="card-top"><h2>STUDENT PROGRESS</h2><span class="tracker-pill">🎓 CBSE Class 10 Board Tracker</span></div>
+      <div class="donut-wrap"><svg class="donut" viewBox="0 0 170 170" role="img" aria-label="Overall SST preparedness"><circle cx="85" cy="85" r="68" fill="none" stroke="#E54D42" stroke-width="18"/><circle id="progressArc" cx="85" cy="85" r="68" fill="none" stroke="#2EB872" stroke-width="18" stroke-dasharray="427.26" stroke-dashoffset="183.72" transform="rotate(-90 85 85)" stroke-linecap="butt"/></svg><div class="donut-center"><div class="donut-pct" id="pctText">57%</div><div class="donut-label">SST Preparedness</div><div class="donut-sub">Overall Completion</div></div></div>
+      <div class="legend-row"><span><i class="dot red-dot"></i><b id="redPct">43%</b> Needs Preparation</span><span><i class="dot green-dot"></i><b id="greenPct">57%</b> Prepared</span></div>
+      <p class="status-note" id="statusNote">You are making steady progress! Keep practising all four subjects.</p>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </section>
+    <section><h2 class="section-title">PRACTICE & REVISE</h2><p class="section-sub">5 Study Formats · Complete a practice set to update your progress</p>
+      <div class="practice-grid-3">
+        <button class="p-card" data-format="Practice Mock Test"><span class="p-icon">⏱️</span><span class="p-title">Practice Mock Test</span><span class="p-desc">Full & Chapter Tests</span></button>
+        <button class="p-card" data-format="Long Answer Questions"><span class="p-icon">✍️</span><span class="p-title">Long Answer Questions</span><span class="p-desc">5-Mark Detailed</span></button>
+        <button class="p-card" data-format="Short Answer Questions"><span class="p-icon">📝</span><span class="p-title">Short Answer Questions</span><span class="p-desc">2 & 3-Mark Qs</span></button>
+      </div>
+      <div class="practice-grid-2">
+        <button class="p-card" data-format="Case-Based Questions"><span class="p-icon">📂</span><span class="p-title">Case-Based Questions</span><span class="p-desc">Source & Case Study Qs</span></button>
+        <button class="p-card" data-format="Picture & Map Based Questions"><span class="p-icon">🗺️</span><span class="p-title">Picture & Map Based</span><span class="p-desc">Map Work & Image Qs</span></button>
+      </div>
+    </section>
+  </div>
+  <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active"><span>🏠</span>Home</button><button class="nav-item" data-nav="Practice"><span>📋</span>Practice</button><button class="nav-item" data-nav="Performance"><span>📊</span>Performance</button><button class="nav-item" data-nav="Doubt Solver"><span>❓</span>Doubts</button><button class="nav-item" data-nav="Profile"><span>👤</span>Profile</button></nav>
+</section>
+<dialog id="practiceDialog" class="practice-dialog"><form method="dialog" id="practiceForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><h2 id="dialogTitle">Complete practice</h2><p class="dialog-hint">Record a completed sample practice set to see your dashboard update.</p><label for="practiceSubject">Subject</label><select id="practiceSubject" class="form-control"><option>History</option><option>Geography</option><option>Political Science</option><option>Economics</option></select><label for="correctAnswers">Correct answers</label><input id="correctAnswers" class="form-control" type="number" min="0" max="10" value="7" required><label for="totalQuestions">Total questions</label><input id="totalQuestions" class="form-control" type="number" min="1" max="10" value="10" required><button class="btn-primary dialog-submit" id="savePractice" value="default">Save practice result</button></form></dialog>
+<script src="app.js"></script>
+</main>
+</body></html>
