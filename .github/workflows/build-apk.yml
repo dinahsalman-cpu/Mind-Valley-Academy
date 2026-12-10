@@ -707,6 +707,80 @@ jobs:
             p.write_text(t)
           print('Android app display name set to Salman Plus.')
           PY
+      - name: Redesign Salman Plus dashboard to approved layout
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          start=s.find('<section id="home">')
+          end=s.find('</section>',start)
+          if start<0 or end<0: raise SystemExit('Home section not found')
+          end += len('</section>')
+          home=r"""<section id="home" class="salman-home">
+          <div class="sp-top"><div class="sp-brand"><div class="sp-logo"><span>S</span><b>+</b></div><div><strong>Salman Plus</strong><small>CLASS 10 • SOCIAL STUDIES</small></div></div><div class="sp-avatar" aria-label="Student">S</div></div>
+          <div class="sp-welcome"><span class="sp-kicker">YOUR LEARNING SPACE</span><h2 id="welcomeTitle">Welcome to Salman Plus</h2><p>Learn smarter. Practise better. Be board-ready.</p><div class="sp-tags"><span>CBSE 2026–27</span><span>Offline learning</span></div></div>
+          <div class="sp-progress panel"><div class="sp-section-title"><div><span class="sp-kicker">YOUR PERFORMANCE</span><h2>Student progress</h2></div><span class="sp-live">● Live progress</span></div>
+          <div class="sp-progress-layout"><div class="sp-ring" id="spRing" role="img" aria-label="Preparedness progress"><div class="sp-ring-inner"><strong id="spPercent">0%</strong><small>Prepared</small></div></div><div class="sp-legend"><div><i class="sp-dot green"></i><span><b id="spReady">0%</b><small>Prepared</small></span></div><div><i class="sp-dot red"></i><span><b id="spNeed">100%</b><small>Needs preparation</small></span></div><p id="spProgressNote">Complete practice tests to build your progress report.</p></div></div>
+          <div class="sp-stats"><div><b id="statTests">0</b><small>Tests completed</small></div><div><b id="statAccuracy">—</b><small>Average score</small></div><div><b id="statSaved">0</b><small>Saved questions</small></div></div></div>
+          <div class="sp-section-title sp-learning-heading"><div><span class="sp-kicker">LEARNING TOOLS</span><h2>Continue learning</h2></div></div>
+          <div class="sp-actions">
+          <button class="sp-action" onclick="start('All')"><span class="sp-action-icon blue">✎</span><b>Practice Test</b><small>Choose subject & questions</small><em>Start practising →</em></button>
+          <button class="sp-action" onclick="showView('studybank')"><span class="sp-action-icon gold">▤</span><b>Long & Short Answers</b><small>Written answers and model solutions</small><em>Explore answers →</em></button>
+          <button class="sp-action" onclick="showView('library')"><span class="sp-action-icon teal">◉</span><b>MCQ Study Library</b><small>Chapter-wise questions & explanations</small><em>Open library →</em></button>
+          <button class="sp-action" onclick="showView('saved')"><span class="sp-action-icon rose">☆</span><b>Saved Questions</b><small>Your personal revision list</small><em>Revise now →</em></button>
+          <button class="sp-action" onclick="showView('studybank');document.getElementById('studyType').value='picture';renderStudyBank()"><span class="sp-action-icon violet">▧</span><b>Picture Questions</b><small>Visual learning and interpretation</small><em>Practise pictures →</em></button>
+          <button class="sp-action" onclick="showView('studybank');document.getElementById('studyType').value='case';renderStudyBank()"><span class="sp-action-icon navy">⌖</span><b>Case & Map Practice</b><small>Case studies and visual skills</small><em>Explore practice →</em></button>
+          </div>
+          <div class="panel sp-subject-panel"><div class="sp-section-title"><div><span class="sp-kicker">CBSE CLASS 10</span><h2>Explore Social Studies</h2></div></div><div class="subjects">
+          <button class="subject" onclick="start('History')"><b>📜 History</b><small>Nationalism, movements & events</small></button><button class="subject" onclick="start('Geography')"><b>🌍 Geography</b><small>Resources, agriculture & industries</small></button><button class="subject" onclick="start('Political Science')"><b>🏛 Political Science</b><small>Power sharing & democracy</small></button><button class="subject" onclick="start('Economics')"><b>💹 Economics</b><small>Development, money & globalisation</small></button></div>
+          <label for="chapter">Choose a chapter</label><select id="chapter"><option value="">All chapters</option></select><div class="row actionRow"><button class="primary" onclick="start('All')">Start practice test →</button><button class="soft" onclick="showView('library')">Study library</button></div></div>
+          <div class="sp-footer">SALMAN PLUS <span>Created by Salman Qureshi</span></div>
+          </section>"""
+          s=s[:start]+home+s[end:]
+          css=r"""
+          <style id="salman-plus-approved-design">
+          :root{--sp-navy:#102b50;--sp-blue:#285be8;--sp-gold:#efbd4b;--sp-green:#169b68;--sp-red:#e45155;--sp-ink:#172d49;--sp-muted:#708096}
+          *{box-sizing:border-box}body{margin:0;background:#f3f6fb!important;color:var(--sp-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+          header{display:none!important}main{max-width:760px!important;margin:0 auto!important;padding:0 15px 30px!important}
+          .salman-home{padding:18px 0 28px}.sp-top{display:flex;align-items:center;justify-content:space-between;margin:2px 1px 17px}.sp-brand{display:flex;align-items:center;gap:11px}.sp-logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#102b50,#1d4c78);display:grid;place-items:center;position:relative;box-shadow:0 6px 16px #102b5030;color:white;font-size:29px;font-weight:900}.sp-logo b{position:absolute;color:var(--sp-gold);font-size:19px;right:5px;top:2px}.sp-brand strong{display:block;font-size:19px;letter-spacing:-.5px;color:var(--sp-navy)}.sp-brand small{display:block;font-size:9px;font-weight:800;letter-spacing:1.1px;color:#78879a;margin-top:2px}.sp-avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#e8eef9;color:#234d82;font-weight:800;border:2px solid white;box-shadow:0 2px 8px #102b5015}
+          .sp-welcome{border-radius:22px;padding:21px 20px;background:linear-gradient(120deg,#102b50,#1c507b 70%,#087f83);color:white;box-shadow:0 12px 25px #163e6925;position:relative;overflow:hidden}.sp-welcome:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff24;border-radius:50%;right:-70px;top:-80px;box-shadow:0 0 0 22px #ffffff09,0 0 0 46px #ffffff08}.sp-welcome h2{font-size:24px;line-height:1.2;margin:8px 0;color:white!important;letter-spacing:-.7px}.sp-welcome p{margin:0;color:#d7e5f1;font-size:12px}.sp-kicker{font-size:9px;font-weight:850;letter-spacing:1.25px;color:#7391b0}.sp-welcome .sp-kicker{color:#f1cb70}.sp-tags{display:flex;gap:7px;margin-top:15px}.sp-tags span{font-size:9px;padding:6px 9px;border:1px solid #ffffff30;border-radius:99px;color:#f2f6fb;background:#ffffff10}
+          .sp-progress,.sp-subject-panel{background:#fff!important;border:1px solid #e5ebf3!important;border-radius:20px!important;padding:17px!important;box-shadow:0 5px 18px #1b38500b!important;margin-top:14px}.sp-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.sp-section-title h2{font-size:17px;margin:3px 0 0;color:var(--sp-navy);letter-spacing:-.35px}.sp-live{font-size:9px;font-weight:800;color:#15845b;background:#eaf7f0;padding:7px 9px;border-radius:99px;white-space:nowrap}
+          .sp-progress-layout{display:flex;align-items:center;justify-content:center;gap:24px;padding:18px 6px 14px}.sp-ring{width:158px;height:158px;flex:0 0 158px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sp-green) 0% 0%,var(--sp-red) 0% 100%);position:relative}.sp-ring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:white}.sp-ring-inner{z-index:1;text-align:center}.sp-ring-inner strong{display:block;font-size:34px;line-height:1;color:var(--sp-navy);letter-spacing:-1px}.sp-ring-inner small{font-size:10px;color:#738197;font-weight:700}.sp-legend{display:grid;gap:13px;min-width:0}.sp-legend>div{display:flex;align-items:center;gap:9px}.sp-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}.sp-dot.green{background:var(--sp-green)}.sp-dot.red{background:var(--sp-red)}.sp-legend b{display:block;font-size:15px;color:var(--sp-navy)}.sp-legend small{display:block;font-size:10px;color:var(--sp-muted)}.sp-legend p{font-size:9px;line-height:1.4;color:#8390a1;margin:0;max-width:160px}
+          .sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid #edf1f6;padding-top:13px}.sp-stats>div{text-align:center;background:#f7f9fc;border-radius:12px;padding:9px 4px}.sp-stats b{display:block;font-size:18px;color:#244d7a}.sp-stats small{display:block;font-size:9px;color:#7c8999;margin-top:2px}
+          .sp-learning-heading{margin:20px 2px 10px}.sp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp-action{min-height:132px;text-align:left!important;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff!important;color:var(--sp-ink)!important;border:1px solid #e5ebf3!important;border-radius:17px!important;padding:13px!important;box-shadow:0 4px 13px #1834520a!important}.sp-action b{font-size:12px;color:#17375e}.sp-action small{font-size:9px;line-height:1.35;color:#7b899a}.sp-action em{font-style:normal;font-size:9px;font-weight:800;color:#315ee8;margin-top:auto;padding-top:6px}.sp-action-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:3px}.sp-action-icon.blue{background:#eaf0ff;color:#315ee8}.sp-action-icon.gold{background:#fff5dd;color:#b27b12}.sp-action-icon.teal{background:#e4f7f4;color:#0b8b81}.sp-action-icon.rose{background:#fff0f0;color:#d44b57}.sp-action-icon.violet{background:#f2edff;color:#7754cb}.sp-action-icon.navy{background:#eaf0f7;color:#254c78}
+          .sp-subject-panel{margin-top:15px}.sp-subject-panel .subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}.sp-subject-panel .subject{min-height:85px;text-align:left!important;background:#f8faff!important;border:1px solid #e6edf6!important;border-radius:13px!important;padding:12px!important}.sp-subject-panel .subject b{font-size:12px;color:#17385f}.sp-subject-panel .subject small{font-size:9px;color:#7a899b;display:block;margin-top:5px}.sp-subject-panel label{font-size:10px;font-weight:750}.sp-subject-panel select{width:100%;margin-top:6px}.sp-subject-panel .actionRow{display:flex;gap:8px}.sp-subject-panel .actionRow button{flex:1;font-size:11px}.sp-footer{text-align:center;padding:19px 0 4px;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8190a2}.sp-footer span{display:block;letter-spacing:0;font-weight:500;margin-top:4px}
+          .panel{border-radius:18px!important}.quickGrid,.welcome,.profilePanel{display:none!important}
+          @media(max-width:390px){.sp-progress-layout{gap:14px}.sp-ring{width:138px;height:138px;flex-basis:138px}.sp-ring-inner strong{font-size:30px}.sp-legend p{max-width:135px}.sp-action{min-height:128px}}
+          </style>
+          """
+          if 'salman-plus-approved-design' not in s:s=s.replace('</head>',css+'\n</head>',1)
+          js=r"""<script id="salman-plus-progress-ring">
+          (function(){
+            function paint(){
+              try{
+                if(typeof localData==='undefined')return;
+                var h=localData.history||[],avg=h.length?Math.round(h.reduce(function(a,x){return a+(Number(x.percent)||0)},0)/h.length):0;
+                var ready=Math.max(0,Math.min(100,avg)),need=100-ready;
+                var ring=document.getElementById('spRing');if(!ring)return;
+                ring.style.background='conic-gradient(#169b68 0% '+ready+'%,#e45155 '+ready+'% 100%)';
+                document.getElementById('spPercent').textContent=ready+'%';
+                document.getElementById('spReady').textContent=ready+'%';
+                document.getElementById('spNeed').textContent=need+'%';
+                document.getElementById('spProgressNote').textContent=h.length?'Based on '+h.length+' completed test'+(h.length===1?'':'s')+'. Prepared means average score of 70% or above.':'Your progress will appear after your first completed test.';
+                var a=document.getElementById('statTests'),b=document.getElementById('statAccuracy'),c=document.getElementById('statSaved');
+                if(a)a.textContent=h.length;if(b)b.textContent=h.length?avg+'%':'—';if(c)c.textContent=(localData.saved||[]).length;
+              }catch(e){}
+            }
+            document.addEventListener('DOMContentLoaded',paint);setInterval(paint,1200);
+          })();
+          </script>"""
+          if 'salman-plus-progress-ring' not in s:s=s.replace('</body>',js+'\n</body>',1)
+          p.write_text(s)
+          print('Installed Salman Plus dashboard, live preparedness ring and six working learning shortcuts.')
+          PY
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
