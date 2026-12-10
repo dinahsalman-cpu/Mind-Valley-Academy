@@ -1,0 +1,11 @@
+{
+  "student": { "name": "Tarana Sharma", "rollNo": "24", "streak": 12 },
+  "subjects": {
+    "History": { "prepared": 60, "attempted": 20, "correct": 12 },
+    "Geography": { "prepared": 55, "attempted": 20, "correct": 11 },
+    "Political Science": { "prepared": 65, "attempted": 20, "correct": 13 },
+    "Economics": { "prepared": 48, "attempted": 20, "correct": 10 }
+  },
+  "practiceSets": 0,
+  "note": "Illustrative demo data. Real student results should be loaded from the app's authenticated progress store."
+}
