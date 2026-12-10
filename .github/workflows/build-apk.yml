@@ -731,7 +731,6 @@ jobs:
           <button class="sp-action" onclick="showView('studybank')"><span class="sp-action-icon gold">▤</span><b>Long & Short Answers</b><small>Written answers and model solutions</small><em>Explore answers →</em></button>
           <button class="sp-action" onclick="showView('library')"><span class="sp-action-icon teal">◉</span><b>MCQ Study Library</b><small>Chapter-wise questions & explanations</small><em>Open library →</em></button>
           <button class="sp-action" onclick="showView('saved')"><span class="sp-action-icon rose">☆</span><b>Saved Questions</b><small>Your personal revision list</small><em>Revise now →</em></button>
-          <button class="sp-action" onclick="showView('studybank');document.getElementById('studyType').value='picture';renderStudyBank()"><span class="sp-action-icon violet">▧</span><b>Picture Questions</b><small>Visual learning and interpretation</small><em>Practise pictures →</em></button>
           <button class="sp-action" onclick="showView('studybank');document.getElementById('studyType').value='case';renderStudyBank()"><span class="sp-action-icon navy">⌖</span><b>Case & Map Practice</b><small>Case studies and visual skills</small><em>Explore practice →</em></button>
           </div>
           <div class="panel sp-subject-panel"><div class="sp-section-title"><div><span class="sp-kicker">CBSE CLASS 10</span><h2>Explore Social Studies</h2></div></div><div class="subjects">
