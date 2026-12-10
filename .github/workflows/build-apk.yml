@@ -704,10 +704,12 @@ jobs:
           set -e
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p=Path('app/app/src/main/assets/index.html')
           s=p.read_text()
-          pattern=r'function updateDashboard\\(\\)\\{.*?\\n\\}'
+          start=s.find('function updateDashboard(){')
+          end=s.find('\\n}',start)
+          if start<0 or end<0: raise SystemExit('Could not locate updateDashboard() safely')
+          end += 2
           replacement="""function updateDashboard(){
            const history=localData.history||[];
            const avg=history.length?Math.round(history.reduce((a,x)=>a+(Number(x.percent)||0),0)/history.length)+'%':'—';
@@ -727,13 +729,10 @@ jobs:
            const target=$('roleDetails');
            if(target)target.innerHTML=details.map(x=>'<div class="roleDetail"><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
           }"""
-          s2,n=re.subn(pattern,lambda m:replacement,s,count=1,flags=re.S)
-          if n!=1: raise SystemExit('Could not safely locate updateDashboard() for profile-removal fix')
-          s=s2
-          # Remove stale role-specific event binding: the hidden field is retained only for backward compatibility.
+          s=s[:start]+replacement+s[end:]
           s=s.replace("$('role').addEventListener('change',updateDashboard);","")
           p.write_text(s)
-          print('Dashboard now tolerates removed profile/role panels.')
+          print('Dashboard safely handles optional elements removed from the home screen.')
           PY
       - name: Validate embedded JavaScript
         run: |
