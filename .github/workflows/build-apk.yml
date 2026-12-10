@@ -312,7 +312,7 @@ jobs:
                 wheel:'<circle cx="210" cy="94" r="65" fill="#d9e8f5" stroke="#31577f" stroke-width="8"/><circle cx="210" cy="94" r="12" fill="#31577f"/>'+Array.from({length:8},(_,i)=>{let a=i*Math.PI/4;return '<path d="M210 94 L'+(210+65*Math.cos(a))+' '+(94+65*Math.sin(a))+'" stroke="#31577f" stroke-width="5"/>'}).join('')+'<text x="210" y="180" text-anchor="middle" font-size="15" fill="#142b4a">Charkha / spinning wheel</text>',
                 press:'<rect x="100" y="35" width="220" height="115" rx="8" fill="#d9e8f5" stroke="#31577f" stroke-width="5"/><rect x="145" y="55" width="130" height="18" fill="#31577f"/><path d="M210 20 V55 M190 20 H230" stroke="#b45309" stroke-width="8"/><rect x="155" y="88" width="110" height="45" fill="#fff" stroke="#31577f" stroke-width="2"/><text x="210" y="116" text-anchor="middle" font-size="14" fill="#142b4a">PRINT</text>',
                 mill:'<path d="M70 155 V85 L145 115 V85 L220 115 V70 L350 70 V155Z" fill="#cbd9e8" stroke="#31577f" stroke-width="4"/><rect x="260" y="25" width="30" height="45" fill="#8ca6c0"/><path d="M275 25 Q255 10 270 2 Q300 15 290 25" fill="#94a3b8"/><g fill="#fff"><rect x="95" y="125" width="25" height="30"/><rect x="160" y="125" width="25" height="30"/><rect x="235" y="120" width="25" height="35"/></g>',
-                march:'<path d="M50 145 Q120 90 190 125 T370 100" fill="none" stroke="#c28b4b" stroke-width="8"/><g fill="#31577f"><circle cx="135" cy="55" r="13"/><path d="M125 70 L112 120 L150 120 L143 70Z"/><circle cx="195" cy="60" r="13"/><path d="M185 75 L173 125 L210 125 L203 75Z"/></g><path d="M145 85 L170 65 M205 85 L230 70" stroke="#b45309" stroke-width="6"/><text x="210" y="175" text-anchor="middle" font-size="14" fill="#142b4a">People's march / protest</text>',
+                march:'<path d="M50 145 Q120 90 190 125 T370 100" fill="none" stroke="#c28b4b" stroke-width="8"/><g fill="#31577f"><circle cx="135" cy="55" r="13"/><path d="M125 70 L112 120 L150 120 L143 70Z"/><circle cx="195" cy="60" r="13"/><path d="M185 75 L173 125 L210 125 L203 75Z"/></g><path d="M145 85 L170 65 M205 85 L230 70" stroke="#b45309" stroke-width="6"/><text x="210" y="175" text-anchor="middle" font-size="14" fill="#142b4a">People\\x27s march / protest</text>',
                 flags:'<path d="M100 25 V165 M100 30 L265 30 L240 72 L100 72Z" fill="#f59e0b" stroke="#31577f" stroke-width="3"/><path d="M100 72 H240 V114 H100Z" fill="#fff" stroke="#31577f" stroke-width="2"/><path d="M100 114 H265 L240 155 H100Z" fill="#16845b" stroke="#31577f" stroke-width="3"/><circle cx="170" cy="92" r="14" fill="none" stroke="#2563eb" stroke-width="3"/>',
                 globe:'<circle cx="210" cy="90" r="67" fill="#dbeafe" stroke="#31577f" stroke-width="4"/><path d="M150 60 Q210 35 270 60 M145 105 Q210 130 275 105 M210 23 Q170 90 210 157 M210 23 Q250 90 210 157" fill="none" stroke="#16845b" stroke-width="3"/><path d="M170 55 L190 45 205 70 195 95 175 88Z M225 105 L250 85 260 115 240 135Z" fill="#86b98d"/>',
                 books:'<path d="M75 55 Q140 25 210 60 V150 Q140 115 75 145Z" fill="#dbeafe" stroke="#31577f" stroke-width="4"/><path d="M210 60 Q280 25 345 55 V145 Q280 115 210 150Z" fill="#fef3c7" stroke="#31577f" stroke-width="4"/><path d="M210 60 V150" stroke="#31577f" stroke-width="4"/><path d="M95 80 Q145 60 185 82 M95 100 Q145 80 185 102 M235 82 Q285 60 325 80 M235 102 Q285 80 325 100" stroke="#8ca6c0" stroke-width="3"/>',
@@ -698,6 +698,32 @@ jobs:
             t=re.sub(r'android:label="[^"]+"','android:label="Salman Plus"',t,count=1)
             p.write_text(t)
           print('Android app display name set to Salman Plus.')
+          PY
+      - name: Validate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          candidates=[Path('app/app/src/main/assets/index.html'),Path('app/src/main/assets/index.html')]
+          html=next((p for p in candidates if p.exists()),None)
+          if html is None: raise SystemExit('Android WebView HTML asset not found')
+          class Scripts(HTMLParser):
+            def __init__(self):
+              super().__init__(); self.active=False; self.parts=[]; self.items=[]
+            def handle_starttag(self,tag,attrs):
+              if tag=='script': self.active=True; self.parts=[]
+            def handle_endtag(self,tag):
+              if tag=='script' and self.active:
+                self.items.append(''.join(self.parts)); self.active=False
+            def handle_data(self,data):
+              if self.active: self.parts.append(data)
+          parser=Scripts(); parser.feed(html.read_text())
+          scripts=[x for x in parser.items if x.strip()]
+          for i,script in enumerate(scripts):
+            path=Path(f'/tmp/salman-plus-script-{i}.js'); path.write_text(script)
+            subprocess.run(['node','--check',str(path)],check=True)
+          print(f'Validated {len(scripts)} embedded JavaScript blocks.')
           PY
       - name: Build APK
         run: |
