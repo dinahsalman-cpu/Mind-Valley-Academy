@@ -530,6 +530,14 @@ jobs:
           # Remove the redundant role-specific workspace card; keep the learning and practice areas.
           role='<div class="panel rolePanel" id="rolePanel"><div class="sectionHead"><div><span class="eyebrow">ACADEMY WORKSPACE</span><h2 id="roleHeading">Student space</h2></div></div><p id="roleDescription" class="muted">Build a steady learning habit with practice and revision.</p><div id="roleDetails" class="roleDetails"></div></div>'
           if role in s: s=s.replace(role,'',1)
+          # The existing dashboard updater still writes to these legacy role nodes.
+          # Keep harmless hidden compatibility targets after removing the visible role panel.
+          compat='<div id="mva-dashboard-compat" hidden><span id="roleHeading">Student workspace</span><span id="roleDescription"></span><div id="roleDetails"></div></div>'
+          if 'id="roleHeading"' not in s:
+              s=s.replace('</main>',compat+'\\n</main>',1)
+          # Retain the requested author credit without restoring the removed About panel.
+          if 'Created by Salman Qureshi' not in s:
+              s=s.replace('</main>','<footer class="mva-credit">Created by <strong>Salman Qureshi</strong></footer>\\n</main>',1)
           # Modern, compact app home: clearer hierarchy, richer subject cards and touch-friendly actions.
           modern="""
           <style id="mva-modern-home-v2">
