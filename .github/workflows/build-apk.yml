@@ -683,20 +683,16 @@ jobs:
           from pathlib import Path
           import re
           root=Path('app')
-          # Android launcher label: update existing app_name string resources.
           for p in root.rglob('strings.xml'):
             t=p.read_text(errors='ignore')
-            if re.search(r'<string\\s+name=["\\']app_name["\\']',t):
-              t=re.sub(r'(<string\\s+name=["\\']app_name["\\']>).*?(</string>)',r'\\1Salman Plus\\2',t,count=1,flags=re.S)
+            if 'name="app_name"' in t:
+              t=re.sub(r'(<string name="app_name">).*?(</string>)',r'\\1Salman Plus\\2',t,count=1,flags=re.S)
               p.write_text(t)
-          # Update student-facing HTML titles and visible academy brand text only.
           for p in root.rglob('*.html'):
             t=p.read_text(errors='ignore')
             t=re.sub(r'<title>.*?</title>','<title>Salman Plus | CBSE Class 10 Social Studies</title>',t,count=1,flags=re.S|re.I)
-            t=t.replace('Mind Valley Academy Tarana','Salman Plus')
-            t=t.replace('Mind Valley Academy','Salman Plus')
+            t=t.replace('Mind Valley Academy Tarana','Salman Plus').replace('Mind Valley Academy','Salman Plus')
             p.write_text(t)
-          # Keep repository identity untouched; set a consistent app display name in manifest if label is literal.
           for p in root.rglob('AndroidManifest.xml'):
             t=p.read_text(errors='ignore')
             t=re.sub(r'android:label="[^"]+"','android:label="Salman Plus"',t,count=1)
