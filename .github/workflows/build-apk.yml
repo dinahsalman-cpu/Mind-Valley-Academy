@@ -335,7 +335,7 @@ jobs:
           p=Path('app/app/src/main/assets/index.html')
           s=p.read_text()
           pattern=r"let n=Math\.min\(parseInt\(\$\('count'\)\.value\),pool\.length\);[\s\S]*?seconds=parseInt\(\$\('minutes'\)\.value\)\*60;clearInterval\(timerId\);"
-          replacement="""const countControl=$('count');\n let requestedCount=countControl ? parseInt(countControl.value,10) : 20;\n if(!Number.isFinite(requestedCount)||requestedCount<1) requestedCount=20;\n let n=Math.min(requestedCount,pool.length);\n pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode') ? $('mode').value : 'exam';reviewing=false;submitted=false;\n $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');\n const minutesControl=$('minutes');\n seconds=minutesControl ? (parseInt(minutesControl.value,10)||0)*60 : 0;clearInterval(timerId);"""
+          replacement="""const countControl=$('mva-question-count') || $('count');\n let requestedCount=countControl ? parseInt(countControl.value,10) : 20;\n if(!Number.isFinite(requestedCount)||requestedCount<1) requestedCount=20;\n let n=Math.min(requestedCount,pool.length);\n pool.sort(()=>Math.random()-.5);test=pool.slice(0,n);idx=0;answers=Array(n).fill(null);mode=$('mode') ? $('mode').value : 'exam';reviewing=false;submitted=false;\n $('home').style.display='none';$('result').classList.add('hide');$('quiz').style.display='block';$('quiz').classList.remove('hide');\n const minutesControl=$('minutes');\n seconds=minutesControl ? (parseInt(minutesControl.value,10)||0)*60 : 0;clearInterval(timerId);"""
           s2,n=re.subn(pattern,lambda m:replacement,s,count=1)
           if n!=1 and 'const countControl=$(\'count\')' not in s: raise SystemExit('Could not safely locate original mock-test settings code')
           p.write_text(s2)
@@ -373,8 +373,8 @@ jobs:
                 <option value="Economics">Economics</option>
               </select>
             </div>
-            <div><label for="count">Number of questions</label>
-              <select id="count">
+            <div><label for="mva-question-count">Number of questions</label>
+              <select id="mva-question-count">
                 <option value="10">10 Questions</option>
                 <option value="20" selected>20 Questions</option>
                 <option value="30">30 Questions</option>
@@ -391,7 +391,7 @@ jobs:
           <script id="mva-mock-test-selectors-script">
           (function(){
             var section=document.getElementById('mva-section-select');
-            var count=document.getElementById('count');
+            var count=document.getElementById('mva-question-count');
             if(!section||!count) throw new Error('Mock-test selectors were not added correctly.');
             var originalStart=window.start;
             if(typeof originalStart!=='function') throw new Error('Mock-test start function was not found.');
