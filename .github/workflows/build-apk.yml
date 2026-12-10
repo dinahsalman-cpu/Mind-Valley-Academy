@@ -780,6 +780,111 @@ jobs:
           p.write_text(s)
           print('Installed Salman Plus dashboard, live preparedness ring and six working learning shortcuts.')
           PY
+      - name: Match Salman Plus screens to approved reference
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app/app/src/main/assets/index.html')
+          s=p.read_text()
+          a=s.find('<section id="home">')
+          b=s.find('</section>',a)
+          if a<0 or b<0: raise SystemExit('Home section not found')
+          b+=len('</section>')
+          home=r"""<section id="home" class="salman-home">
+          <div class="sp-hero">
+            <div class="sp-brand"><div class="sp-logo"><span>S</span><b>+</b><small>CLASS 10</small></div><div><strong>Salman <em>Plus</em></strong><small>Learn&nbsp; • &nbsp;Practice&nbsp; • &nbsp;Excel</small></div></div>
+            <button class="sp-bell" type="button" aria-label="Notifications">♟</button>
+          </div>
+          <div class="sp-welcome-row"><div class="sp-avatar"><span>●</span><i>♟</i></div><div><small>Welcome Back!</small><strong>Student</strong></div></div>
+          <div class="sp-summary">
+            <div class="sp-progress-card" id="sp-progress"><h2>▮ Your Progress</h2><div class="sp-progress-content">
+              <div class="sp-donut" id="spRing"><div><strong id="spPercent">0%</strong><small>Overall<br>Progress</small></div></div>
+              <div class="sp-legend"><div><i class="ready"></i><span>Prepared<br><b id="spReady">0%</b></span></div><div><i class="need"></i><span>Need<br>Preparation<br><b id="spNeed">100%</b></span></div></div>
+            </div></div>
+            <div class="sp-sidecards"><div class="sp-class-card"><div class="sp-grad">◆</div><div>Class<br><b>10 CBSE</b></div><div class="sp-book">▤</div><div>Subject<br><b>Social Studies</b></div></div>
+              <div class="sp-score-card"><span>🏆</span><div>Your Score<strong id="spScore">—</strong></div></div></div>
+          </div>
+          <div class="sp-tiles">
+            <button class="sp-tile tile-blue" onclick="start('All')"><span>▤</span><b>Practice Test</b></button>
+            <button class="sp-tile tile-purple" onclick="(function(){var r=document.getElementById('mva-visual-practice');if(r){r.style.display='block';r.scrollIntoView({behavior:'smooth'});var t=r.querySelector('[data-vp=history]');if(t)t.click();}})()"><span>▧</span><b>Picture Based</b></button>
+            <button class="sp-tile tile-green" onclick="(function(){var r=document.getElementById('mva-visual-practice');if(r){r.style.display='block';r.scrollIntoView({behavior:'smooth'});var t=r.querySelector('[data-vp=maps]');if(t)t.click();}})()"><span>♟</span><b>Map Based</b></button>
+            <button class="sp-tile tile-orange" onclick="showView('studybank');setTimeout(function(){var x=document.getElementById('studyType');if(x){x.value='mvaLongAnswers';x.dispatchEvent(new Event('change'));}},80)"><span>▣</span><b>Long Answer<br>Questions</b></button>
+            <button class="sp-tile tile-teal" onclick="showView('saved')"><span>★</span><b>Bookmarks</b></button>
+            <button class="sp-tile tile-violet" onclick="openSpHistory()"><span>◷</span><b>Test History</b></button>
+          </div>
+          <nav class="sp-bottom-nav" aria-label="Main navigation">
+            <button class="active" onclick="showView('home');window.scrollTo(0,0)"><span>⌂</span>Home</button>
+            <button onclick="document.getElementById('sp-progress').scrollIntoView({behavior:'smooth'})"><span>▥</span>Progress</button>
+            <button onclick="openSpSettings()"><span>⚙</span>Settings</button>
+            <button onclick="openSpAbout()"><span>ⓘ</span>About</button>
+          </nav>
+          <div id="spModal" class="sp-modal" aria-hidden="true"><div class="sp-modal-card"><button class="sp-modal-close" onclick="closeSpModal()">×</button><div id="spModalContent"></div></div></div>
+          </section>"""
+          s=s[:a]+home+s[b:]
+          css=r"""<style id="salman-plus-reference-screen">
+          :root{--sp-navy:#062b67;--sp-blue:#0962df;--sp-gold:#f5c323;--sp-red:#f03f42;--sp-green:#159b42}
+          body{background:#eef4fc!important;color:#082653!important;font-family:Inter,Roboto,Arial,sans-serif!important}
+          header{display:none!important}main{max-width:620px!important;margin:0 auto!important;padding:0 9px 82px!important}
+          .salman-home{padding:0 0 92px!important;max-width:620px;margin:auto}
+          .sp-hero{height:132px;margin:0 -9px 0;padding:17px 22px 27px;background:linear-gradient(115deg,#05255b,#063a85);border-bottom:7px solid #edc33e;border-radius:0 0 48% 7%;display:flex;align-items:center;justify-content:space-between;color:#fff;position:relative}
+          .sp-hero:after{content:"";position:absolute;bottom:-9px;left:0;right:0;height:19px;border-bottom:3px solid #f7d65b;border-radius:0 0 50% 10%;pointer-events:none}
+          .sp-brand{display:flex;align-items:center;gap:12px}.sp-logo{height:76px;width:76px;border:2px solid #fff;border-radius:18px;display:flex;align-items:center;justify-content:center;position:relative;color:#fff;font-size:44px;font-weight:900;line-height:1;box-shadow:0 0 0 1px #e9c64d55 inset}.sp-logo b{position:absolute;color:#ffcf20;font-size:31px;right:8px;top:2px}.sp-logo small{position:absolute;bottom:6px;font-size:9px;color:#fff;letter-spacing:.5px}.sp-brand strong{display:block;color:#fff;font-size:25px;letter-spacing:-.7px}.sp-brand em{font-style:normal;color:#ffca19}.sp-brand>div:last-child small{display:block;color:#fff;font-size:12px;margin-top:4px}.sp-bell{border:0;background:transparent;color:white;font-size:27px}
+          .sp-welcome-row{display:flex;align-items:center;gap:13px;padding:14px 16px 10px}.sp-avatar{width:64px;height:64px;border:2px solid #2f70c5;background:linear-gradient(#e8f2ff,#c6ddfa);border-radius:50%;display:grid;place-items:center;color:#133d78;position:relative;box-shadow:0 2px 5px #1b467022}.sp-avatar span{font-size:32px;line-height:1;color:#f1c69b;text-shadow:0 9px 0 #173e77}.sp-avatar i{position:absolute;bottom:6px;font-style:normal;font-size:24px;color:#173e77}.sp-welcome-row small{display:block;font-size:15px;color:#092a59}.sp-welcome-row strong{display:block;font-size:19px;color:#092a59}
+          .sp-summary{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(145px,.8fr);gap:9px;margin:0 7px 12px}.sp-progress-card{background:#fff;border:1px solid #d9e5f5;border-radius:18px;padding:12px 11px;box-shadow:0 3px 9px #193f7010;min-width:0}.sp-progress-card h2{font-size:15px;margin:0 0 10px;color:#092d68}.sp-progress-content{display:flex;align-items:center;justify-content:center;gap:10px}.sp-donut{width:min(145px,48vw);height:min(145px,48vw);max-width:145px;max-height:145px;flex:0 0 min(145px,48vw);border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sp-green) 0% 0%,var(--sp-red) 0% 100%);position:relative}.sp-donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff}.sp-donut>div{position:relative;text-align:center;z-index:1}.sp-donut strong{font-size:31px;line-height:1;display:block;color:#092d68}.sp-donut small{display:block;font-size:11px;font-weight:800;line-height:1.05;margin-top:4px;color:#092d68}.sp-legend{display:grid;gap:14px;min-width:78px}.sp-legend>div{display:flex;align-items:flex-start;gap:7px;font-size:11px;font-weight:750;line-height:1.2;color:#0a2855}.sp-legend i{width:12px;height:12px;border-radius:50%;display:block;flex:0 0 12px;margin-top:2px}.sp-legend i.ready{background:var(--sp-green)}.sp-legend i.need{background:var(--sp-red)}.sp-legend b{font-size:12px}
+          .sp-sidecards{display:flex;flex-direction:column;gap:9px}.sp-class-card{background:#d9eaff;border:1px solid #b8d3f4;border-radius:17px;padding:12px 10px;display:grid;grid-template-columns:31px 1fr;align-items:center;gap:5px;color:#082b61;font-size:13px;font-weight:600;line-height:1.25}.sp-class-card b{font-size:14px}.sp-grad,.sp-book{font-size:25px;color:#082d69}.sp-score-card{background:linear-gradient(120deg,#07316e,#06275a);border-radius:17px;padding:10px 9px;color:white;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;box-shadow:0 3px 8px #092d6830}.sp-score-card>span{font-size:25px}.sp-score-card strong{display:block;font-size:24px;color:#ffca19;line-height:1.1}
+          .sp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 7px 12px}.sp-tile{min-height:85px;border-radius:16px!important;border:1px solid #d8e3f2!important;box-shadow:0 3px 7px #193f7020!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px!important;color:#0b2857!important;text-align:center;background:#fff!important}.sp-tile>span{font-size:25px;font-weight:900;line-height:1}.sp-tile>b{font-size:12px;line-height:1.12}.tile-blue{background:#edf5ff!important}.tile-blue>span{color:#1766df}.tile-purple{background:#f8f1ff!important}.tile-purple>span{color:#7837d7}.tile-green{background:#e9fbf4!important}.tile-green>span{color:#00865b}.tile-orange{background:#fff5e8!important}.tile-orange>span{color:#e67818}.tile-teal{background:#e9fbfc!important}.tile-teal>span{color:#087e79}.tile-violet{background:#f3efff!important}.tile-violet>span{color:#7040d6}
+          .sp-bottom-nav{position:fixed;z-index:9998;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,620px);height:70px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#062b67;border-radius:18px 18px 0 0;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 -4px 18px #05275b30}.sp-bottom-nav button{background:transparent!important;border:0!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:3px!important}.sp-bottom-nav button span{font-size:22px;line-height:1}.sp-bottom-nav button.active{color:#ffcf21!important;border-bottom:3px solid #ffcf21!important}
+          .sp-modal{display:none;position:fixed;z-index:10001;inset:0;background:#061a36aa;align-items:center;justify-content:center;padding:22px}.sp-modal.open{display:flex}.sp-modal-card{width:100%;max-width:430px;background:#fff;border-radius:18px;padding:20px;position:relative;max-height:80vh;overflow:auto;color:#092a59}.sp-modal-close{position:absolute;right:12px;top:9px;border:0;background:#edf3fc;border-radius:50%;width:30px;height:30px;font-size:20px}.sp-modal-card h3{margin:0 32px 12px 0;color:#082d68}.sp-history-row{border-bottom:1px solid #e7edf5;padding:9px 0;font-size:12px}.sp-history-row b{display:block;font-size:14px}.sp-setting-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+          .panel{border-radius:18px!important}.sp-footer{display:none!important}
+          @media(max-width:390px){.sp-summary{grid-template-columns:minmax(0,1.45fr) minmax(125px,.8fr);gap:7px}.sp-progress-card{padding:10px 8px}.sp-donut{width:116px;height:116px;flex-basis:116px}.sp-donut:before{inset:10px}.sp-donut strong{font-size:26px}.sp-legend{gap:10px;min-width:68px}.sp-legend>div{font-size:10px}.sp-class-card{padding:9px 7px;font-size:11px}.sp-class-card b{font-size:12px}.sp-score-card{font-size:10px}.sp-score-card strong{font-size:20px}.sp-tile{min-height:78px}.sp-tile>b{font-size:10px}}
+          </style>"""
+          if 'salman-plus-reference-screen' in s:
+            import re
+            s=re.sub(r'<style id="salman-plus-reference-screen">.*?</style>','',s,flags=re.S)
+          s=s.replace('</head>',css+'\n</head>',1)
+          js=r"""<script id="salman-plus-reference-screen-logic">
+          (function(){
+            window.openSpModal=function(html){var m=document.getElementById('spModal'),c=document.getElementById('spModalContent');if(m&&c){c.innerHTML=html;m.classList.add('open');m.setAttribute('aria-hidden','false')}};
+            window.closeSpModal=function(){var m=document.getElementById('spModal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true')}};
+            window.openSpHistory=function(){var h=(window.localData&&localData.history)||[];var html='<h3>Test History</h3>';if(!h.length)html+='<p>No completed tests yet. Complete a practice test to see your results here.</p>';h.slice().reverse().forEach(function(x,i){html+='<div class="sp-history-row"><b>Test '+(h.length-i)+' · '+(x.percent||0)+'%</b><span>'+(x.date||'')+'</span><div>'+(x.scoreText||'Completed practice test')+'</div></div>'});openSpModal(html)};
+            window.openSpSettings=function(){var dark=document.body.classList.contains('sp-dark-mode');openSpModal('<h3>Settings</h3><div class="sp-setting-row"><span>Dark appearance</span><input id="spDarkToggle" type="checkbox" '+(dark?'checked':'')+'></div><p style="font-size:12px;color:#64748b">Your appearance preference is saved on this device.</p>');var t=document.getElementById('spDarkToggle');if(t)t.addEventListener('change',function(){document.body.classList.toggle('sp-dark-mode',t.checked);try{localStorage.setItem('salmanPlusDark',t.checked?'1':'0')}catch(e){}})};
+            window.openSpAbout=function(){openSpModal('<h3>About Salman Plus</h3><p>CBSE Class 10 · Social Studies</p><p>Learn · Practice · Excel</p><p>Created by Salman Qureshi.</p>')};
+            try{if(localStorage.getItem('salmanPlusDark')==='1')document.body.classList.add('sp-dark-mode')}catch(e){}
+            function paint(){try{if(typeof localData==='undefined')return;var h=localData.history||[],avg=h.length?Math.round(h.reduce(function(a,x){return a+(Number(x.percent)||0)},0)/h.length):0,latest=h.length?Number(h[h.length-1].percent)||0:0,ready=Math.max(0,Math.min(100,avg));var ring=document.getElementById('spRing');if(!ring)return;ring.style.background='conic-gradient(#159b42 0% '+ready+'%,#f03f42 '+ready+'% 100%)';document.getElementById('spPercent').textContent=ready+'%';document.getElementById('spReady').textContent=ready+'%';document.getElementById('spNeed').textContent=(100-ready)+'%';document.getElementById('spScore').textContent=h.length?latest+'%':'—'}catch(e){}}
+            document.addEventListener('DOMContentLoaded',paint);setInterval(paint,1000);
+            document.addEventListener('click',function(e){if(e.target&&e.target.id==='spModal')closeSpModal()});
+          })();
+          </script>
+          <style id="salman-plus-dark-mode">
+          body.sp-dark-mode{background:#101c2d!important;color:#e8efff!important}body.sp-dark-mode .sp-progress-card,body.sp-dark-mode .sp-modal-card{background:#182b45!important;color:#e8efff!important}body.sp-dark-mode .sp-progress-card h2,body.sp-dark-mode .sp-modal-card h3{color:#fff!important}body.sp-dark-mode .sp-donut:before{background:#182b45}body.sp-dark-mode .sp-donut strong,body.sp-dark-mode .sp-donut small{color:#fff}body.sp-dark-mode .sp-tile{background:#182b45!important;color:#fff!important;border-color:#304966!important}body.sp-dark-mode .sp-tile>b{color:#fff!important}body.sp-dark-mode .sp-welcome-row small,body.sp-dark-mode .sp-welcome-row strong{color:#fff}body.sp-dark-mode .sp-history-row{border-color:#344963}body.sp-dark-mode .sp-setting-row{color:#fff}
+          </style>"""
+          if 'salman-plus-reference-screen-logic' not in s:s=s.replace('</body>',js+'\n</body>',1)
+          p.write_text(s)
+          print('Applied screenshot-matched Salman Plus home dashboard, six tiles, progress/score cards, bottom navigation, test history and appearance settings.')
+          PY
+      - name: Apply official S+ Class 10 launcher icon
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          res=Path('app/app/src/main/res')
+          font_path='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+            d=res/f'mipmap-{density}';d.mkdir(parents=True,exist_ok=True)
+            im=Image.new('RGBA',(size,size),(5,39,93,255));dr=ImageDraw.Draw(im)
+            dr.rounded_rectangle((1,1,size-2,size-2),radius=int(size*.22),outline=(255,255,255,255),width=max(1,size//32))
+            fs=int(size*.61);font=ImageFont.truetype(font_path,fs)
+            box=dr.textbbox((0,0),'S',font=font);tw=box[2]-box[0];th=box[3]-box[1]
+            dr.text(((size-tw)/2-box[0]-size*.04,(size-th)/2-box[1]+size*.02),'S',font=font,fill='white')
+            pf=ImageFont.truetype(font_path,int(size*.34));dr.text((size*.53,size*.06),'+',font=pf,fill=(255,204,26,255))
+            lf=ImageFont.truetype(font_path,max(5,int(size*.105)));label='CLASS 10';lb=dr.textbbox((0,0),label,font=lf);lw=lb[2]-lb[0]
+            dr.rounded_rectangle((size*.15,size*.79,size*.85,size*.95),radius=max(2,int(size*.05)),fill=(255,204,26,255))
+            dr.text(((size-lw)/2,size*.795),label,font=lf,fill=(5,39,93,255))
+            im.save(d/'ic_launcher.png',optimize=True);im.save(d/'ic_launcher_round.png',optimize=True)
+          print('S+ Class 10 launcher icons applied at all densities.')
+          PY
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
