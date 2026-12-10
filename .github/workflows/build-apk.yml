@@ -788,9 +788,11 @@ jobs:
           from pathlib import Path
           p=Path('app/app/src/main/assets/index.html')
           s=p.read_text()
-          a=s.find('<section id="home">')
+          import re
+          m=re.search(r'<section id="home"[^>]*>',s)
+          a=m.start() if m else -1
           b=s.find('</section>',a)
-          if a<0 or b<0: raise SystemExit('Home section not found')
+          if a<0 or b<0: raise SystemExit('Home section not found; expected section id=home')
           b+=len('</section>')
           home=r"""<section id="home" class="salman-home">
           <div class="sp-hero">
@@ -808,9 +810,7 @@ jobs:
           </div>
           <div class="sp-tiles">
             <button class="sp-tile tile-blue" onclick="start('All')"><span>▤</span><b>Practice Test</b></button>
-            <button class="sp-tile tile-purple" onclick="(function(){var r=document.getElementById('mva-visual-practice');if(r){r.style.display='block';r.scrollIntoView({behavior:'smooth'});var t=r.querySelector('[data-vp=history]');if(t)t.click();}})()"><span>▧</span><b>Picture Based</b></button>
-            <button class="sp-tile tile-green" onclick="(function(){var r=document.getElementById('mva-visual-practice');if(r){r.style.display='block';r.scrollIntoView({behavior:'smooth'});var t=r.querySelector('[data-vp=maps]');if(t)t.click();}})()"><span>♟</span><b>Map Based</b></button>
-            <button class="sp-tile tile-orange" onclick="showView('studybank');setTimeout(function(){var x=document.getElementById('studyType');if(x){x.value='mvaLongAnswers';x.dispatchEvent(new Event('change'));}},80)"><span>▣</span><b>Long Answer<br>Questions</b></button>
+                                    <button class="sp-tile tile-orange" onclick="showView('studybank');setTimeout(function(){var x=document.getElementById('studyType');if(x){x.value='mvaLongAnswers';x.dispatchEvent(new Event('change'));}},80)"><span>▣</span><b>Long Answer<br>Questions</b></button>
             <button class="sp-tile tile-teal" onclick="showView('saved')"><span>★</span><b>Bookmarks</b></button>
             <button class="sp-tile tile-violet" onclick="openSpHistory()"><span>◷</span><b>Test History</b></button>
           </div>
@@ -823,6 +823,8 @@ jobs:
           <div id="spModal" class="sp-modal" aria-hidden="true"><div class="sp-modal-card"><button class="sp-modal-close" onclick="closeSpModal()">×</button><div id="spModalContent"></div></div></div>
           </section>"""
           s=s[:a]+home+s[b:]
+          s,n_visual=re.subn(r'<style id="mva-visual-practice-2026">.*?</script>', '', s, count=1, flags=re.S)
+          print('Removed embedded picture/map practice section:', n_visual)
           css=r"""<style id="salman-plus-reference-screen">
           :root{--sp-navy:#062b67;--sp-blue:#0962df;--sp-gold:#f5c323;--sp-red:#f03f42;--sp-green:#159b42}
           body{background:#eef4fc!important;color:#082653!important;font-family:Inter,Roboto,Arial,sans-serif!important}
