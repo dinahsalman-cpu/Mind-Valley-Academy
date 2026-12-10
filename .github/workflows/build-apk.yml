@@ -736,26 +736,26 @@ jobs:
           APK=$(find app -path '*/build/outputs/apk/debug/*.apk' -type f | head -1)
           test -n "$APK"
           python3 - "$APK" <<'PY'
-          import sys, zipfile
-          from pathlib import PurePosixPath
+          import sys, zipfile, os
           apk=sys.argv[1]
           with zipfile.ZipFile(apk) as z:
             names=z.namelist()
-            assets=[n for n in names if '/assets/' in n and not n.endswith('/')]
-            html=[n for n in assets if n.endswith(('.html','.js','.css','.json'))]
-            index=[n for n in assets if n.endswith('/index.html') or n=='assets/index.html']
+            assets=[n for n in names if (n.startswith('assets/') or '/assets/' in n) and not n.endswith('/')]
+            web=[n for n in assets if n.lower().endswith(('.html','.js','.css','.json','.png','.jpg','.jpeg','.svg','.webp'))]
+            index=[n for n in names if n.lower().endswith('/index.html') or n.lower()=='assets/index.html']
             dex=[n for n in names if n.endswith('.dex')]
             total=sum(z.getinfo(n).file_size for n in assets)
-            print('APK:',apk)
-            print('APK bytes:',__import__('os').path.getsize(apk))
-            print('Bundled asset files:',len(assets),'web files:',len(html),'uncompressed asset bytes:',total)
-            print('HTML entrypoints:',index,'DEX files:',len(dex))
+            print('APK:',apk,'bytes:',os.path.getsize(apk))
+            print('Asset entries:',len(assets),'web/image entries:',len(web),'uncompressed asset bytes:',total)
+            print('WebView entrypoints:',index,'DEX files:',len(dex))
             if not index: raise SystemExit('APK is missing the WebView index.html entry point')
             if not dex: raise SystemExit('APK is missing compiled Android code')
-            if total < 100000: raise SystemExit('Bundled learning assets are unexpectedly small; refusing incomplete APK')
-            main=z.read(index[0]).decode('utf-8','replace')
-            for token in ('731','400','History','Geography'):
-              if token not in main: print('Notice: token not found in main HTML:',token)
+            if not assets: raise SystemExit('APK has no Android assets; refusing incomplete APK')
+            if total < 100000: raise SystemExit(f'Bundled assets are only {total} bytes; refusing incomplete APK')
+            html=z.read(index[0]).decode('utf-8','replace')
+            for token in ('731','400','History','Geography','Political Science','Economics'):
+              print('HTML contains',repr(token),':',token in html)
+            if len(html)<50000: raise SystemExit('Main WebView HTML is unexpectedly small')
           PY
       - uses: actions/upload-artifact@v4
         with:
