@@ -699,41 +699,6 @@ jobs:
             p.write_text(t)
           print('Android app display name set to Salman Plus.')
           PY
-      - name: Guard dashboard after profile removal
-        run: |
-          set -e
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('app/app/src/main/assets/index.html')
-          s=p.read_text()
-          start=s.find('function updateDashboard(){')
-          end=s.find('\\n}',start)
-          if start<0 or end<0: raise SystemExit('Could not locate updateDashboard() safely')
-          end += 2
-          replacement="""function updateDashboard(){
-           const history=localData.history||[];
-           const avg=history.length?Math.round(history.reduce((a,x)=>a+(Number(x.percent)||0),0)/history.length)+'%':'—';
-           const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value};
-           setText('statTests',history.length);
-           setText('statAccuracy',avg);
-           setText('statSaved',(localData.saved||[]).length);
-           const nameEl=$('student');
-           const name=nameEl&&nameEl.value?nameEl.value.trim():'';
-           setText('welcomeTitle',name?'Welcome, '+name+'.':'Learn with purpose.');
-           const roleEl=$('role');
-           const role=roleEl&&roleEl.value?roleEl.value:'Student';
-           const descriptions={Student:'Build a steady learning habit with chapter-wise study, practice tests and personal revision.',Teacher:'Use the question bank to guide classroom revision and review chapter coverage.',Admin:'Review the learning bank and local activity summary. This offline profile is not a secure administration system.'};
-           setText('roleHeading',role+' workspace');
-           setText('roleDescription',descriptions[role]||descriptions.Student);
-           const details=role==='Teacher'?[['Question bank',BANK.length+' MCQs plus 400 written / visual prompts available.'],['Classroom use','Use practice tests and explanations for guided revision.']]:role==='Admin'?[['Content overview',new Set(BANK.map(q=>q.chapter)).size+' chapters across four subjects.'],['Local activity',history.length+' test attempts recorded on this device.']]:[['Study library','Explore the existing chapter-wise practice bank.'],['Revision','Bookmark questions to revisit later.']];
-           const target=$('roleDetails');
-           if(target)target.innerHTML=details.map(x=>'<div class="roleDetail"><b>'+escapeHtml(x[0])+'</b>'+escapeHtml(x[1])+'</div>').join('');
-          }"""
-          s=s[:start]+replacement+s[end:]
-          s=s.replace("$('role').addEventListener('change',updateDashboard);","")
-          p.write_text(s)
-          print('Dashboard safely handles optional elements removed from the home screen.')
-          PY
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
@@ -765,6 +730,33 @@ jobs:
           S=$(find app -name 'settings.gradle*' | head -1)
           cd "$(dirname "$S")"
           if [ -f gradlew ]; then chmod +x gradlew; ./gradlew assembleDebug; else gradle assembleDebug; fi
+      - name: Inspect APK contents and bundled learning assets
+        run: |
+          set -e
+          APK=$(find app -path '*/build/outputs/apk/debug/*.apk' -type f | head -1)
+          test -n "$APK"
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          from pathlib import PurePosixPath
+          apk=sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+            names=z.namelist()
+            assets=[n for n in names if '/assets/' in n and not n.endswith('/')]
+            html=[n for n in assets if n.endswith(('.html','.js','.css','.json'))]
+            index=[n for n in assets if n.endswith('/index.html') or n=='assets/index.html']
+            dex=[n for n in names if n.endswith('.dex')]
+            total=sum(z.getinfo(n).file_size for n in assets)
+            print('APK:',apk)
+            print('APK bytes:',__import__('os').path.getsize(apk))
+            print('Bundled asset files:',len(assets),'web files:',len(html),'uncompressed asset bytes:',total)
+            print('HTML entrypoints:',index,'DEX files:',len(dex))
+            if not index: raise SystemExit('APK is missing the WebView index.html entry point')
+            if not dex: raise SystemExit('APK is missing compiled Android code')
+            if total < 100000: raise SystemExit('Bundled learning assets are unexpectedly small; refusing incomplete APK')
+            main=z.read(index[0]).decode('utf-8','replace')
+            for token in ('731','400','History','Geography'):
+              if token not in main: print('Notice: token not found in main HTML:',token)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: app-apk
