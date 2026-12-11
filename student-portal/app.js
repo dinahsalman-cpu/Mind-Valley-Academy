@@ -17,5 +17,20 @@ document.getElementById("notifications").addEventListener("click",()=>alert("You
 const dialog=document.getElementById("practiceDialog");
 document.querySelectorAll(".p-card").forEach(card=>card.addEventListener("click",()=>{document.getElementById("dialogTitle").textContent=card.dataset.format;dialog.showModal()}));
 document.getElementById("practiceForm").addEventListener("submit",event=>{event.preventDefault();const subject=document.getElementById("practiceSubject").value;const correct=Number(document.getElementById("correctAnswers").value);const total=Number(document.getElementById("totalQuestions").value);if(!Number.isInteger(total)||total<1||total>10||!Number.isInteger(correct)||correct<0||correct>total){alert("Enter a valid score. Correct answers must not exceed total questions.");return}const item=progress.subjects[subject];const oldCount=Number(item.attempted)||0;const newCount=oldCount+total;const scorePct=(correct/total)*100;item.prepared=Math.round(((Number(item.prepared||0)*oldCount)+(scorePct*total))/newCount);item.attempted=newCount;item.correct=(Number(item.correct)||0)+correct;progress.practiceSets=(Number(progress.practiceSets)||0)+1;saveProgress();updateProgress();dialog.close();alert("Practice result saved. Your "+subject+" and overall SST progress have been updated.")});
-document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener("click",()=>{const tab=button.dataset.nav;if(tab==="Practice"){document.querySelector(".section-title").scrollIntoView({behavior:"smooth",block:"start"});return}alert(tab+" section is planned for a later update.")}));
+document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener("click",()=>{const tab=button.dataset.nav;if(tab==="Practice"){document.querySelector(".section-title").scrollIntoView({behavior:"smooth",block:"start"});return}if(tab==="Profile"){openProfile();return}alert(tab+" section is planned for a later update.")}));
+function openProfile(){
+ let panel=document.getElementById("profileDialog");
+ if(!panel){
+  panel=document.createElement("dialog");panel.id="profileDialog";panel.className="practice-dialog";
+  panel.innerHTML='<form method="dialog" id="profileForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><h2>Student Profile</h2><p class="dialog-hint">Your personal learning profile and saved progress.</p><label for="profileName">Student name</label><input id="profileName" class="form-control" maxlength="60" required><label for="profileRoll">Roll number</label><input id="profileRoll" class="form-control" maxlength="20" required><div class="profile-stats" style="margin:16px 0;padding:14px;background:#f2f5fa;border-radius:12px;line-height:1.9"><div><b>Course:</b> CBSE Class 10 – Social Studies</div><div><b>Overall preparedness:</b> <span id="profilePrepared"></span></div><div><b>Practice sets completed:</b> <span id="profileSets"></span></div><div><b>Study streak:</b> <span id="profileStreak"></span> days</div></div><button class="btn-primary" id="saveProfile" value="default">Save Profile</button></form>';
+  document.querySelector(".app-shell").append(panel);
+  panel.querySelector("form").addEventListener("submit",event=>{event.preventDefault();const name=panel.querySelector("#profileName").value.trim();const roll=panel.querySelector("#profileRoll").value.trim();if(!name||!roll){alert("Please enter your name and roll number.");return}progress.student.name=name;progress.student.rollNo=roll;saveProgress();updateProgress();panel.close();alert("Student profile updated successfully.")});
+ }
+ panel.querySelector("#profileName").value=progress.student.name;
+ panel.querySelector("#profileRoll").value=progress.student.rollNo;
+ panel.querySelector("#profilePrepared").textContent=overall()+"%";
+ panel.querySelector("#profileSets").textContent=Number(progress.practiceSets)||0;
+ panel.querySelector("#profileStreak").textContent=Number(progress.student.streak)||0;
+ panel.showModal();
+}
 updateProgress();
