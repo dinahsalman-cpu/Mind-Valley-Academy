@@ -31,6 +31,11 @@ function openProfile(){
  panel.querySelector("#profilePrepared").textContent=overall()+"%";
  panel.querySelector("#profileSets").textContent=Number(progress.practiceSets)||0;
  panel.querySelector("#profileStreak").textContent=Number(progress.student.streak)||0;
+ const recallStats=(()=>{try{return JSON.parse(localStorage.getItem("salman_plus_recall_v1"))||{}}catch{return {}}})();
+ let recallSummary=panel.querySelector("#recallSummary");
+ if(!recallSummary){recallSummary=document.createElement("div");recallSummary.id="recallSummary";recallSummary.style.cssText="margin-top:10px;padding-top:10px;border-top:1px solid #dbe3ee;font-size:12px";panel.querySelector(".profile-stats").append(recallSummary);}
+ const accuracy=Number(recallStats.attempts)>0?Math.round((Number(recallStats.correct)||0)/Number(recallStats.attempts)*100):0;
+ recallSummary.textContent="Smart Study: "+(Number(recallStats.xp)||0)+" XP • "+accuracy+"% accuracy • "+(Number(recallStats.streak)||0)+" day streak • "+((recallStats.review||[]).length)+" revision cards";
  if(typeof panel.showModal==="function"){try{panel.showModal();}catch(error){panel.setAttribute("open","");}}else{panel.setAttribute("open","");}
 }
 updateProgress();
