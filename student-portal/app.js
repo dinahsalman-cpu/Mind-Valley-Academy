@@ -24,13 +24,13 @@ function openProfile(){
   panel=document.createElement("dialog");panel.id="profileDialog";panel.className="practice-dialog";
   panel.innerHTML='<form method="dialog" id="profileForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><h2>Student Profile</h2><p class="dialog-hint">Your personal learning profile and saved progress.</p><label for="profileName">Student name</label><input id="profileName" class="form-control" maxlength="60" required><label for="profileRoll">Roll number</label><input id="profileRoll" class="form-control" maxlength="20" required><div class="profile-stats" style="margin:16px 0;padding:14px;background:#f2f5fa;border-radius:12px;line-height:1.9"><div><b>Course:</b> CBSE Class 10 – Social Studies</div><div><b>Overall preparedness:</b> <span id="profilePrepared"></span></div><div><b>Practice sets completed:</b> <span id="profileSets"></span></div><div><b>Study streak:</b> <span id="profileStreak"></span> days</div></div><button class="btn-primary" id="saveProfile" value="default">Save Profile</button></form>';
   document.querySelector(".app-shell").append(panel);
-  panel.querySelector("form").addEventListener("submit",event=>{event.preventDefault();const name=panel.querySelector("#profileName").value.trim();const roll=panel.querySelector("#profileRoll").value.trim();if(!name||!roll){alert("Please enter your name and roll number.");return}progress.student.name=name;progress.student.rollNo=roll;saveProgress();updateProgress();panel.close();alert("Student profile updated successfully.")});
+  panel.querySelector("form").addEventListener("submit",event=>{event.preventDefault();const name=panel.querySelector("#profileName").value.trim();const roll=panel.querySelector("#profileRoll").value.trim();if(!name||!roll){alert("Please enter your name and roll number.");return}progress.student.name=name;progress.student.rollNo=roll;saveProgress();updateProgress();if(typeof panel.close==="function" && panel.open) panel.close(); else panel.removeAttribute("open");alert("Student profile updated successfully.")});
  }
  panel.querySelector("#profileName").value=progress.student.name;
  panel.querySelector("#profileRoll").value=progress.student.rollNo;
  panel.querySelector("#profilePrepared").textContent=overall()+"%";
  panel.querySelector("#profileSets").textContent=Number(progress.practiceSets)||0;
  panel.querySelector("#profileStreak").textContent=Number(progress.student.streak)||0;
- panel.showModal();
+ if(typeof panel.showModal==="function"){try{panel.showModal();}catch(error){panel.setAttribute("open","");}}else{panel.setAttribute("open","");}
 }
 updateProgress();
